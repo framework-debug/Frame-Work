@@ -1,0 +1,36 @@
+FrameWork INC — PayPal payment links
+Currency: USD
+Scope: First 11 products ($11–$121)
+
+1. Essential UI Kit — $11.00
+   https://www.paypal.com/ncp/payment/JZM4FCZ3AXX2Q
+
+2. Launch Blocks — $22.00
+   https://www.paypal.com/ncp/payment/62ZJBVGC9SZQS
+
+3. Mono Icon Set — $33.00
+   https://www.paypal.com/ncp/payment/EHAK36DL3FH8N
+
+4. Studio Landing Kit — $44.00
+   https://www.paypal.com/ncp/payment/LUJVTHXS92SHC
+
+5. Motion Primitives — $55.00
+   https://www.paypal.com/ncp/payment/YCH574PKLED9A
+
+6. Wireframe Library — $66.00
+   https://www.paypal.com/ncp/payment/ACL4QBMHYC4L4
+
+7. Dashboard System — $77.00
+   https://www.paypal.com/ncp/payment/XJZKH9Q8KF7JC
+
+8. Type Pairing Guide — $88.00
+   https://www.paypal.com/ncp/payment/LEX7LJCQD47YU
+
+9. Form Field Kit — $99.00
+   https://www.paypal.com/ncp/payment/GB3PNHZSYWWFN
+
+10. API Starter — $110.00
+    https://www.paypal.com/ncp/payment/PV3Y9SJUCK6X2
+
+11. Texture Studies — $121.00
+    https://www.paypal.com/ncp/payment/YLFFSQV88Y8BJ
