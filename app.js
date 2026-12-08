@@ -76,6 +76,48 @@ const paypalPaymentLinks = {
   'API Starter': 'https://www.paypal.com/ncp/payment/PV3Y9SJUCK6X2',
   'Texture Studies': 'https://www.paypal.com/ncp/payment/YLFFSQV88Y8BJ'
 };
+const whopCheckoutLinks = {
+  "Essential UI Kit": "https://whop.com/checkout/plan_0SschysoWWKaQ",
+  "Launch Blocks": "https://whop.com/checkout/plan_UsiRLjRr2amnZ",
+  "Mono Icon Set": "https://whop.com/checkout/plan_s95wpMd9lNqIE",
+  "Studio Landing Kit": "https://whop.com/checkout/plan_P2YFZtotEJprh",
+  "Motion Primitives": "https://whop.com/checkout/plan_isG3WAlRcMb9P",
+  "Wireframe Library": "https://whop.com/checkout/plan_Wdf084jE7qvJ8",
+  "Dashboard System": "https://whop.com/checkout/plan_6oY4YT7llrirm",
+  "Type Pairing Guide": "https://whop.com/checkout/plan_BdRwyMM2JnWQR",
+  "Form Field Kit": "https://whop.com/checkout/plan_564CZFUZnUOEq",
+  "API Starter": "https://whop.com/checkout/plan_pGPQbTAZw5E6U",
+  "Texture Studies": "https://whop.com/checkout/plan_aX12G4Ki1thXW",
+  "Navigation Patterns": "https://whop.com/checkout/plan_5tFXbuR6VcItr",
+  "Data Viz Toolkit": "https://whop.com/checkout/plan_tGg5CGUKlTzhJ",
+  "Portfolio Framework": "https://whop.com/checkout/plan_Qgc0PP1xiYKBa",
+  "Creative Coding Notes": "https://whop.com/checkout/plan_fRBJQpqjBVdOC",
+  "The Complete Bundle": "https://whop.com/checkout/plan_RW9zRPPdT3bAp",
+  "Commerce Interface Suite": "https://whop.com/checkout/plan_Ge6xInoG7PxNz",
+  "Design Token Engine": "https://whop.com/checkout/plan_0G1lejHirC2qo",
+  "Editorial Layout Collection": "https://whop.com/checkout/plan_2K0frRr72Ddmf",
+  "SaaS Workspace Kit": "https://whop.com/checkout/plan_CNAIWPogrBxXA",
+  "Type Scale Generator": "https://whop.com/checkout/plan_rGA7xPs3s98rE",
+  "Product Illustration Set": "https://whop.com/checkout/plan_LcFVWnDyMuB8e",
+  "Accessibility Patterns": "https://whop.com/checkout/plan_j8nNqiEzNlSFq",
+  "Realtime Sync Toolkit": "https://whop.com/checkout/plan_n6A5KfmPAUmzv",
+  "Grid & Layout Atlas": "https://whop.com/checkout/plan_OjSdWFzb5UdOo",
+  "Commerce Operations Kit": "https://whop.com/checkout/plan_oxV5dl00hxQGL",
+  "Workflow Automation Pack": "https://whop.com/checkout/plan_RqrDeTqzramWR",
+  "Brand Identity Starter": "https://whop.com/checkout/plan_3AezvjrDrOHUT",
+  "Analytics Console": "https://whop.com/checkout/plan_aOHC5oULVUKiV",
+  "Search & Discovery Kit": "https://whop.com/checkout/plan_5Eg4OLPDkraND",
+  "Interface Texture Library": "https://whop.com/checkout/plan_uzBQDNWeCu5LI",
+  "Mobile App Foundations": "https://whop.com/checkout/plan_PyRqntmgU72F4",
+  "Headless Content Toolkit": "https://whop.com/checkout/plan_Qcwuj2IgYYlCD",
+  "The Independent Studio Pack": "https://whop.com/checkout/plan_L2fjmDOdRt8aM",
+  "FrameWork Complete Collection": "https://whop.com/checkout/plan_8b72MM1leL2Ed",
+  "Commerce Pro Suite": "https://whop.com/checkout/plan_P9YB6YdIcjGAz",
+  "Interface State Machine": "https://whop.com/checkout/plan_Yno2uAbyPjSwR",
+  "Motion & Transition Atlas": "https://whop.com/checkout/plan_PPO4aXU9LS6px",
+  "Product Team Workspace": "https://whop.com/checkout/plan_ekQnfYJ1uFmTG",
+  "FrameWork Studio Max": "https://whop.com/checkout/plan_bnP65iFb93uYg",
+};
 function fileSize(bytes){return `${(bytes/1048576).toFixed(2)} MB`}
 
 const countNodes = document.querySelectorAll('[data-cart-count]');
@@ -149,7 +191,33 @@ if(grid){
   const productDialog=document.querySelector('#product-dialog');
   function showToast(message){const toast=document.querySelector('#cart-toast');toast.textContent=message;toast.hidden=false;clearTimeout(window.cartToastTimer);window.cartToastTimer=setTimeout(()=>toast.hidden=true,2600)}
   function addProduct(index,button){const product=products[index];const cart=readCart();const found=cart.find(item=>item.name===product.name);if(found)found.qty++;else cart.push({name:product.name,price:product.price,qty:1});try{localStorage.setItem('framework-cart',JSON.stringify(cart))}catch{}updateCartCount();if(button){button.innerHTML='ADDED <span>✓</span>';setTimeout(()=>{button.innerHTML='ADD <span>+</span>'},900)}return product}
-  function openProduct(index){const product=products[index];const file=productFiles[product.name];const paymentLink=paypalPaymentLinks[product.name];document.querySelector('#dialog-product-meta').textContent=`${product.type} · FRAMEWORK / ${String(index+1).padStart(2,'0')}`;document.querySelector('#dialog-product-name').textContent=product.name;document.querySelector('#dialog-product-description').textContent=product.desc;document.querySelector('#dialog-product-price').textContent=`$${product.price}`;const art=document.querySelector('#dialog-product-art');art.className=`dialog-art product-art art-${product.visual}`;art.innerHTML=`<span class="product-number">FW—${String(index+1).padStart(2,'0')}</span>${artContent[product.visual]}`;const filePanel=document.querySelector('#dialog-file');filePanel.hidden=!file;if(file)document.querySelector('#dialog-file-size').textContent=fileSize(file);document.querySelector('#buy-now').dataset.buy=index;document.querySelector('#buy-now').hidden=Boolean(paymentLink);const paypalCheckout=document.querySelector('#paypal-product-checkout');paypalCheckout.hidden=!paymentLink;paypalCheckout.innerHTML=paymentLink?`<form action="${paymentLink}" method="post" target="_blank" style="display:inline-grid;justify-items:center;align-content:start;gap:0.5rem;"><input class="paypal-buy-now" type="submit" value="Buy Now" /><img src="https://www.paypalobjects.com/images/Debit_Credit_APM.svg" alt="Debit and credit cards accepted" /><section style="font-size:0.75rem;">Powered by <img src="https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg" alt="PayPal" style="height:0.875rem;vertical-align:middle;" /></section></form>`:'';document.querySelector('#dialog-note').firstChild.textContent=paymentLink?'PayPal checkout · ':'Checkout coming soon · ';productDialog.showModal()}
+  function openProduct(index) {
+    const product = products[index];
+    const file = productFiles[product.name];
+    const paymentLink = paypalPaymentLinks[product.name];
+    const whopCheckoutLink = whopCheckoutLinks[product.name];
+    document.querySelector('#dialog-product-meta').textContent = `${product.type} · FRAMEWORK / ${String(index + 1).padStart(2, '0')}`;
+    document.querySelector('#dialog-product-name').textContent = product.name;
+    document.querySelector('#dialog-product-description').textContent = product.desc;
+    document.querySelector('#dialog-product-price').textContent = `$${product.price.toFixed(2)}`;
+    const art = document.querySelector('#dialog-product-art');
+    art.className = `dialog-art product-art art-${product.visual}`;
+    art.innerHTML = `<span class="product-number">FW—${String(index + 1).padStart(2, '0')}</span>${artContent[product.visual]}`;
+    const filePanel = document.querySelector('#dialog-file');
+    filePanel.hidden = !file;
+    if (file) document.querySelector('#dialog-file-size').textContent = fileSize(file);
+    const buyNow = document.querySelector('#buy-now');
+    buyNow.dataset.buy = index;
+    buyNow.hidden = Boolean(whopCheckoutLink);
+    const paypalCheckout = document.querySelector('#paypal-product-checkout');
+    paypalCheckout.hidden = !paymentLink;
+    paypalCheckout.innerHTML = paymentLink ? `<form action="${paymentLink}" method="post" target="_blank" style="display:inline-grid;justify-items:center;align-content:start;gap:0.5rem;"><input class="paypal-buy-now" type="submit" value="Buy Now" /><img src="https://www.paypalobjects.com/images/Debit_Credit_APM.svg" alt="Debit and credit cards accepted" /><section style="font-size:0.75rem;">Powered by <img src="https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg" alt="PayPal" style="height:0.875rem;vertical-align:middle;" /></section></form>` : '';
+    const whopCheckout = document.querySelector('#whop-product-checkout');
+    whopCheckout.hidden = !whopCheckoutLink;
+    whopCheckout.innerHTML = whopCheckoutLink ? `<a class="whop-buy-now" href="${whopCheckoutLink}" target="_blank" rel="noopener noreferrer">Buy with Whop <span aria-hidden="true">↗</span></a>` : '';
+    document.querySelector('#dialog-note').firstChild.textContent = paymentLink ? 'Whop or PayPal checkout · ' : 'Whop checkout · ';
+    productDialog.showModal();
+  }
   grid.addEventListener('click',event=>{const button=event.target.closest('[data-add]');if(button){const product=addProduct(Number(button.dataset.add),button);showToast(`${product.name} added to your bag`);return}const details=event.target.closest('[data-details]');if(details)openProduct(Number(details.dataset.details))});
   document.querySelector('.dialog-close').addEventListener('click',()=>productDialog.close());
   productDialog.addEventListener('click',event=>{if(event.target===productDialog)productDialog.close()});

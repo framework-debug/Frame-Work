@@ -6,3 +6,5 @@
 .dialog-file div span{color:#8a8a83;font:7px 'DM Mono',monospace;letter-spacing:.08em}
 .dialog-file strong{font:500 14px 'Space Grotesk',sans-serif;letter-spacing:-.04em}
 @media(max-width:620px){.dialog-file{margin:-2px 0 20px}}
+
+.checkout-options{margin-left:auto;display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:145px}.whop-product-checkout .whop-buy-now{display:flex;justify-content:center;align-items:center;gap:12px;min-width:145px;min-height:42px;padding:0 14px;background:#ff4f0b;color:#fff;font:700 10px/1 var(--mono);text-decoration:none;transition:background .2s}.whop-product-checkout .whop-buy-now:hover{background:#d94208}.whop-product-checkout .whop-buy-now:focus-visible{outline:2px solid #171717;outline-offset:3px}.whop-product-checkout .whop-buy-now span{font-size:14px}.paypal-product-checkout{margin-left:0;text-align:center}
