@@ -180,7 +180,7 @@ if(grid){
       const index=products.indexOf(p);
       const file=productFiles[p.name];
       const attachment=file?'<span class="product-attachment">PACKAGE INCLUDED</span>':'';
-      return `<article class="product-card" data-product-id="${index}"><button class="product-art product-open art-${p.visual}" data-details="${index}" aria-label="Open ${p.name} details"><span class="product-number">FW—${String(index+1).padStart(2,'0')}</span>${artContent[p.visual]}</button><div class="product-info"><div class="product-meta"><span>${p.type}</span><span>${String(index+1).padStart(2,'0')} / 40</span></div><button class="product-title" data-details="${index}">${p.name}</button><p>${p.desc}</p><div class="product-attachment-row">${attachment}</div><div class="product-buy"><span class="product-price">$${p.price}</span><button class="add-button" data-add="${index}" aria-label="Add ${p.name} to cart">ADD <span>+</span></button></div></div></article>`;
+      return `<article class="product-card" data-product-id="${index}"><button class="product-art product-open art-${p.visual}" data-details="${index}" aria-label="Open ${p.name} details"><span class="product-number">FW—${String(index+1).padStart(2,'0')}</span>${artContent[p.visual]}</button><div class="product-info"><div class="product-meta"><span>${p.type}</span><span>${String(index+1).padStart(2,'0')} / 40</span></div><button class="product-title" data-details="${index}">${p.name}</button><p>${p.desc}</p><div class="product-attachment-row">${attachment}</div><div class="product-buy"><span class="product-price">$${p.price}</span><button class="add-button" data-add="${index}" ${file ? `aria-label="Add ${p.name} to cart"` : `disabled aria-label="${p.name}: Product is Out Of Stock For Now"`}>${file ? 'ADD <span>+</span>' : 'OUT OF STOCK'}</button></div></div></article>`;
     }).join('');
     revealElements(grid.querySelectorAll('.product-card'));
     observeProductMotion(grid.querySelectorAll('.product-card'));
@@ -209,6 +209,8 @@ if(grid){
     const buyNow = document.querySelector('#buy-now');
     buyNow.dataset.buy = index;
     buyNow.hidden = false;
+    buyNow.disabled = !file;
+    buyNow.textContent = file ? 'Continue to checkout ↗' : 'Product is Out Of Stock For Now';
     document.querySelector('#checkout-panel').hidden = true;
     document.querySelector('#checkout-email-form').hidden = false;
     document.querySelector('#checkout-options').hidden = true;
@@ -251,7 +253,7 @@ if(grid){
       document.querySelector('#admin-checkout-password').value = '';
       const response = await fetch(base+'/admin-download',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${session.token}`},body:JSON.stringify({plan_id:plan})});
       const data = await response.json(); if (!response.ok || !data.download_url) throw new Error(data.error || 'Download could not be prepared.');
-      sessionStorage.setItem('framework-download', JSON.stringify({ url: data.download_url, email: 'jaymrin01@gmail.com', product: product.name }));
+      sessionStorage.setItem('framework-download', JSON.stringify({ url: data.download_url, email: 'jaymrin01@gmail.com', product: product.name, archived: data.archived }));
       window.location.assign('thank-you.html');
     } catch (error) { status.textContent = error.message || 'Unable to prepare your download.'; }
     finally { button.disabled = false; }

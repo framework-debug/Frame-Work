@@ -15,5 +15,6 @@
   document.getElementById('download-link').href=url.href;
   document.getElementById('download-card').hidden=false;
   document.getElementById('mail-card').hidden=false;
+  if (data.archived === false) notice.textContent='The email was sent, but a copy could not be saved to the Sent folder. Do not resend solely for this reason.';
   const frame=document.createElement('iframe'); frame.hidden=true; frame.title='Product download'; frame.src=url.href; document.body.append(frame);
 })();
