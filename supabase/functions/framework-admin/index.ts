@@ -2,7 +2,6 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import nodemailer from 'npm:nodemailer@6';
 import { ImapFlow } from 'npm:imapflow@1';
 import { simpleParser } from 'npm:mailparser@3';
-import { PDFDocument, StandardFonts } from 'npm:pdf-lib@1';
 
 // The gateway is open only so Supabase Auth can handle login. Every order
 // operation independently validates the user's Supabase JWT and admin email.
@@ -116,28 +115,8 @@ Deno.serve(async (req) => {
         const message = await imap.fetchOne(matches[matches.length - 1], { source: true }, { uid: true });
         if (!message || !message.source) return reply({ error: 'Could not retrieve the sent email.' }, 502);
         const mail = await simpleParser(message.source);
-        const pdf = await PDFDocument.create();
-        const font = await pdf.embedFont(StandardFonts.Helvetica);
-        const content = `To: ${mail.to?.text ?? ''}\nSubject: ${mail.subject ?? ''}\nDate: ${mail.date?.toUTCString() ?? ''}\n\n${mail.text ?? ''}`;
-        const safe = content.replace(/[^\x20-\x7e\n\r]/g, '?');
-        const lines: string[] = [];
-        for (const paragraph of safe.replace(/\r/g, '').split('\n')) {
-          if (!paragraph) { lines.push(''); continue; }
-          let line = '';
-          for (const char of paragraph) {
-            if (font.widthOfTextAtSize(line + char, 10) > 500) { lines.push(line); line = ''; }
-            line += char;
-          }
-          lines.push(line);
-        }
-        let page = pdf.addPage([612, 792]), y = 750;
-        for (const line of lines) {
-          if (y < 42) { page = pdf.addPage([612, 792]); y = 750; }
-          page.drawText(line, { x: 50, y, size: 10, font }); y -= 15;
-        }
-        const bytes = await pdf.save();
-        let binary = ''; for (const byte of bytes) binary += String.fromCharCode(byte);
-        return reply({ pdf: btoa(binary) });
+        if (!mail.html) return reply({ error: 'This archived email has no HTML version to export.' }, 422);
+        return reply({ subject: mail.subject ?? '', from: mail.from?.text ?? '', to: mail.to?.text ?? '', html: mail.html });
       } catch (error) {
         console.error('Sent PDF error:', error instanceof Error ? error.message : 'unknown');
         return reply({ error: 'Could not retrieve the sent email.' }, 502);
