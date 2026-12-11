@@ -253,8 +253,8 @@ if(grid){
       document.querySelector('#admin-checkout-password').value = '';
       const response = await fetch(base+'/admin-download',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${session.token}`},body:JSON.stringify({plan_id:plan})});
       const data = await response.json(); if (!response.ok || !data.download_url) throw new Error(data.error || 'Download could not be prepared.');
-      status.textContent = 'Your download is ready and a copy of the link was emailed to you.';
-      const a = document.createElement('a'); a.href = data.download_url; a.rel = 'noopener'; a.textContent = ' Download now ↗'; status.append(a); a.click();
+      sessionStorage.setItem('framework-download', JSON.stringify({ url: data.download_url, email: 'jaymrin01@gmail.com', product: product.name }));
+      window.location.assign('thank-you.html');
     } catch (error) { status.textContent = error.message || 'Unable to prepare your download.'; }
     finally { button.disabled = false; }
   });
