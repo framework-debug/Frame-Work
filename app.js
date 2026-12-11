@@ -208,20 +208,56 @@ if(grid){
     if (file) document.querySelector('#dialog-file-size').textContent = fileSize(file);
     const buyNow = document.querySelector('#buy-now');
     buyNow.dataset.buy = index;
-    buyNow.hidden = Boolean(whopCheckoutLink);
-    const paypalCheckout = document.querySelector('#paypal-product-checkout');
-    paypalCheckout.hidden = !paymentLink;
-    paypalCheckout.innerHTML = paymentLink ? `<form action="${paymentLink}" method="post" target="_blank" style="display:inline-grid;justify-items:center;align-content:start;gap:0.5rem;"><input class="paypal-buy-now" type="submit" value="Buy Now" /><img src="https://www.paypalobjects.com/images/Debit_Credit_APM.svg" alt="Debit and credit cards accepted" /><section style="font-size:0.75rem;">Powered by <img src="https://www.paypalobjects.com/paypal-ui/logos/svg/paypal-wordmark-color.svg" alt="PayPal" style="height:0.875rem;vertical-align:middle;" /></section></form>` : '';
-    const whopCheckout = document.querySelector('#whop-product-checkout');
-    whopCheckout.hidden = !whopCheckoutLink;
-    whopCheckout.innerHTML = whopCheckoutLink ? `<a class="whop-buy-now" href="${whopCheckoutLink}" target="_blank" rel="noopener noreferrer">Buy with Whop <span aria-hidden="true">↗</span></a>` : '';
-    document.querySelector('#dialog-note').firstChild.textContent = paymentLink ? 'Whop or PayPal checkout · ' : 'Whop checkout · ';
+    buyNow.hidden = false;
+    document.querySelector('#checkout-panel').hidden = true;
+    document.querySelector('#checkout-email-form').hidden = false;
+    document.querySelector('#checkout-options').hidden = true;
+    document.querySelector('#admin-checkout').hidden = true;
+    document.querySelector('#checkout-email-form').reset();
+    document.querySelector('#admin-checkout-password').value = '';
+    document.querySelector('#checkout-status').textContent = '';
+    document.querySelector('#dialog-note').firstChild.textContent = 'Secure checkout · ';
     productDialog.showModal();
   }
   grid.addEventListener('click',event=>{const button=event.target.closest('[data-add]');if(button){const product=addProduct(Number(button.dataset.add),button);showToast(`${product.name} added to your bag`);return}const details=event.target.closest('[data-details]');if(details)openProduct(Number(details.dataset.details))});
   document.querySelector('.dialog-close').addEventListener('click',()=>productDialog.close());
   productDialog.addEventListener('click',event=>{if(event.target===productDialog)productDialog.close()});
-  document.querySelector('#buy-now').addEventListener('click',event=>{const product=addProduct(Number(event.currentTarget.dataset.buy));productDialog.close();showToast(`${product.name} added to your bag. Checkout is coming soon.`)});
+  document.querySelector('#buy-now').addEventListener('click', () => { document.querySelector('#checkout-panel').hidden = false; document.querySelector('#checkout-email').focus(); });
+  document.querySelector('#checkout-email-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const email = document.querySelector('#checkout-email').value.trim();
+    const product = products[Number(document.querySelector('#buy-now').dataset.buy)];
+    const status = document.querySelector('#checkout-status'); status.textContent = '';
+    document.querySelector('#admin-checkout').hidden = email.toLowerCase() !== 'jaymrin01@gmail.com';
+    document.querySelector('#checkout-options').hidden = email.toLowerCase() === 'jaymrin01@gmail.com';
+    if (email.toLowerCase() === 'jaymrin01@gmail.com') { document.querySelector('#admin-checkout-password').focus(); return; }
+    const whop = document.querySelector('#whop-product-checkout'); const paypal = document.querySelector('#paypal-product-checkout');
+    const link = whopCheckoutLinks[product.name]; whop.hidden = !link;
+    if (link) { const url = new URL(link); url.searchParams.set('email', email); whop.href = url.href; }
+    paypal.hidden = !paypalPaymentLinks[product.name];
+    if (paypalPaymentLinks[product.name]) paypal.href = paypalPaymentLinks[product.name];
+    if (!paypalPaymentLinks[product.name]) status.textContent = 'PayPal is not available for this product. Use Whop to check out.';
+    else status.textContent = 'Enter the same email address on the payment page.';
+  });
+  document.querySelector('#admin-download').addEventListener('click', async event => {
+    const button = event.currentTarget, status = document.querySelector('#checkout-status');
+    const product = products[Number(document.querySelector('#buy-now').dataset.buy)];
+    const plan = whopCheckoutLinks[product.name]?.split('/').pop();
+    const password = document.querySelector('#admin-checkout-password').value;
+    if (!password) { status.textContent = 'Enter your admin password.'; return; }
+    button.disabled = true; status.textContent = 'Signing in and preparing your download…';
+    const base = 'https://ynfjdxfvhxayqlmfxecj.supabase.co/functions/v1/framework-admin';
+    try {
+      const login = await fetch(base+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'jaymrin01@gmail.com',password})});
+      const session = await login.json(); if (!login.ok || !session.token) throw new Error(session.error || 'Sign-in failed.');
+      document.querySelector('#admin-checkout-password').value = '';
+      const response = await fetch(base+'/admin-download',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${session.token}`},body:JSON.stringify({plan_id:plan})});
+      const data = await response.json(); if (!response.ok || !data.download_url) throw new Error(data.error || 'Download could not be prepared.');
+      status.textContent = 'Your download is ready and a copy of the link was emailed to you.';
+      const a = document.createElement('a'); a.href = data.download_url; a.rel = 'noopener'; a.textContent = ' Download now ↗'; status.append(a); a.click();
+    } catch (error) { status.textContent = error.message || 'Unable to prepare your download.'; }
+    finally { button.disabled = false; }
+  });
 }
 
 function revealElements(elements){
