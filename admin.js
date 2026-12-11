@@ -33,7 +33,8 @@
         const body=document.createElement('div'); body.style.cssText='margin:0 44px 40px;background:#e9e9e5;'; body.innerHTML=clean;
         body.querySelectorAll('[style]').forEach(element=>{ if (/url\s*\(|@import|expression\s*\(/i.test(element.getAttribute('style'))) element.removeAttribute('style'); });
         container.append(header,body); document.body.append(container);
-        await html2pdf().set({margin:0,filename:`${order.id}-sent-email.pdf`,image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(container).save();
+        const productName=String(order.product || 'product').trim().replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'product';
+        await html2pdf().set({margin:0,filename:`mail_${productName}_fullfilled.pdf`,image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(container).save();
         $('order-status').textContent='Sent email PDF downloaded.';
       } catch(err) { $('order-status').textContent=err.message; }
       finally { if(container) container.remove(); pdf.disabled=false; }
