@@ -234,10 +234,8 @@ if(grid){
     const whop = document.querySelector('#whop-product-checkout'); const paypal = document.querySelector('#paypal-product-checkout');
     const link = whopCheckoutLinks[product.name]; whop.hidden = !link;
     if (link) { const url = new URL(link); url.searchParams.set('email', email); whop.href = url.href; }
-    paypal.hidden = !paypalPaymentLinks[product.name];
-    if (paypalPaymentLinks[product.name]) paypal.href = paypalPaymentLinks[product.name];
-    if (!paypalPaymentLinks[product.name]) status.textContent = 'PayPal is not available for this product. Use Whop to check out.';
-    else status.textContent = 'Enter the same email address on the payment page.';
+    paypal.hidden = true;
+    status.textContent = 'Enter the same email address on the Whop payment page.';
   });
   document.querySelector('#admin-download').addEventListener('click', async event => {
     const button = event.currentTarget, status = document.querySelector('#checkout-status');
