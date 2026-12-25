@@ -139,7 +139,7 @@ function glassRenderer(canvas) {
     if (size === textureSize) return;
     textureSize = size;
     scale = Math.min(
-      2,
+      w <= 760 ? 1.5 : 2,
       devicePixelRatio,
       Math.sqrt(2600000 / (w * h)),
       gl.getParameter(gl.MAX_TEXTURE_SIZE) / Math.max(w, h),
@@ -205,10 +205,13 @@ function glassRenderer(canvas) {
   const frame = document.querySelector('.reel-frame');
   const shelf = document.querySelector('.shelf');
   const track = document.querySelector('.shelf-track');
-  // Only pin scenes on larger screens with a precise pointing device.
-  const media = matchMedia(
-    '(min-width: 761px) and (min-height: 611px) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
-  );
+  const viewport = matchMedia('(min-height: 611px), (max-width: 760px) and (min-height: 550px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const motionEnabled = () => viewport.matches && !reduced.matches;
+  const phone = matchMedia('(max-width: 760px)');
+  const reelStage = reel.querySelector('.reel-stage');
+  const shelfWindow = shelf.querySelector('.shelf-window');
+  let revealDistance, shelfSpeed, shelfTop, reelTop;
   const clamp = (value) => Math.max(0, Math.min(1, value));
   let lens,
     request,
@@ -221,8 +224,8 @@ function glassRenderer(canvas) {
     if (!request) request = requestAnimationFrame(update);
   }
   function setup() {
-    document.body.classList.toggle('scrolling', media.matches);
-    if (!media.matches) {
+    document.body.classList.toggle('scrolling', motionEnabled());
+    if (!motionEnabled()) {
       window.removeEventListener('scroll', refresh);
       window.removeEventListener('resize', setup);
       mast.classList.remove('rendered');
@@ -234,7 +237,12 @@ function glassRenderer(canvas) {
     window.addEventListener('scroll', refresh, { passive: true });
     window.addEventListener('resize', setup);
     travel = Math.max(0, track.offsetWidth - shelf.clientWidth);
-    shelf.style.height = stage.offsetHeight + travel + 'px';
+    // Measure stable CSS dimensions so mobile browser chrome doesn't change the scroll timeline.
+    revealDistance = Math.min(stage.offsetHeight, opening.offsetHeight - stage.offsetHeight);
+    shelfSpeed = phone.matches ? 1.25 : 1;
+    shelfTop = parseFloat(getComputedStyle(shelfWindow).top);
+    reelTop = parseFloat(getComputedStyle(reelStage).top);
+    shelf.style.height = shelfWindow.offsetHeight + travel / shelfSpeed + 'px';
     mast.style.opacity = '';
     mast.classList.toggle('rendered', !!lens);
     lens?.resize();
@@ -242,10 +250,10 @@ function glassRenderer(canvas) {
   }
   async function init() {
     setup();
-    if (!media.matches || lens) return;
+    if (!motionEnabled() || lens) return;
     try {
       await document.fonts.load('625 400px Archivo');
-      if (!media.matches || lens) return;
+      if (!motionEnabled() || lens) return;
       lens = glassRenderer(canvas);
     } catch (error) {
       console.warn('Optical rendering unavailable', error);
@@ -254,16 +262,16 @@ function glassRenderer(canvas) {
   }
   function update() {
     request = 0;
-    if (!media.matches) return;
+    if (!motionEnabled()) return;
     const height = stage.clientHeight;
     const top = opening.getBoundingClientRect().top;
-    const t = clamp(-top / height);
+    const t = clamp(-top / revealDistance);
     const hideExamples = t < 0.58;
     const hideChoices = t > 0.27;
     if (examples.inert !== hideExamples) examples.inert = hideExamples;
     if (foot.inert !== hideChoices) foot.inert = hideChoices;
     mast.style.visibility = t >= 1 ? 'hidden' : 'visible';
-    if (top > -height) {
+    if (t < 1) {
       pitch.style.opacity = foot.style.opacity = clamp(1 - t * 3.4);
       examples.style.transform = 'scale(' + (0.76 + 0.24 * clamp(t * 1.05)) + ')';
       if (lens) {
@@ -274,39 +282,44 @@ function glassRenderer(canvas) {
       } else mast.style.opacity = clamp(1 - t * 1.85);
     } else examples.style.transform = 'none';
     const rect = reel.getBoundingClientRect();
-    if (rect.top < height && rect.bottom > 0 && rect.height > height) {
-      const u = clamp(-rect.top / (rect.height - height));
+    if (rect.top < height && rect.bottom > 0 && rect.height > reelStage.offsetHeight) {
+      const u = clamp((reelTop - rect.top) / (rect.height - reelStage.offsetHeight));
       frame.style.transform = 'scale(' + (0.37 + 0.63 * clamp(u * 1.6)) + ')';
       frame.style.borderRadius = (1 - clamp(u * 1.6)) * 26 + 'px';
       frame.children[1].style.clipPath = 'inset(0 ' + 100 * clamp((0.58 - u) * 4) + '% 0 0)';
       frame.children[2].style.clipPath = 'inset(0 ' + 100 * clamp((0.95 - u) * 4) + '% 0 0)';
     }
     track.style.transform =
-      'translate3d(' + Math.max(-travel, Math.min(0, shelf.getBoundingClientRect().top)) + 'px,0,0)';
+      'translate3d(' + Math.max(-travel, Math.min(0, (shelf.getBoundingClientRect().top - shelfTop) * shelfSpeed)) + 'px,0,0)';
   }
   // Native scrolling stays in control, including keyboard focus inside the track.
   shelf.addEventListener('focusin', (event) => {
-    if (!media.matches || !event.target.matches(':focus-visible')) return;
+    if (!motionEnabled() || !event.target.matches(':focus-visible')) return;
     const item = event.target.closest('article,.shelf-heading');
     if (!item) return;
     const target = item.getBoundingClientRect().left - track.getBoundingClientRect().left;
-    window.scrollTo(0, window.scrollY + shelf.getBoundingClientRect().top + Math.min(target, travel));
+    window.scrollTo(0, window.scrollY + shelf.getBoundingClientRect().top - shelfTop + Math.min(target, travel) / shelfSpeed);
   });
   // Make the pinned showcase reachable with Tab without requiring a wheel.
   const skip = document.querySelector('.jump-examples');
   skip.addEventListener('click', (event) => {
     event.preventDefault();
-    if (media.matches) {
-      window.scrollTo(0, stage.clientHeight);
+    if (motionEnabled()) {
+      window.scrollTo(0, revealDistance);
       examples.inert = false;
     } else examples.scrollIntoView();
     buttons[0].focus({ preventScroll: true });
   });
-  media.addEventListener('change', init);
+  viewport.addEventListener('change', init);
+  reduced.addEventListener('change', init);
+  // Reconcile CSS layout changes even when the browser delays a media change event.
+  new ResizeObserver(() => {
+    if (document.body.classList.contains('scrolling') !== motionEnabled()) init();
+  }).observe(stage);
   window.addEventListener(
     'pointermove',
     (event) => {
-      if (event.pointerType !== 'mouse' || !media.matches || scrollY > stage.offsetHeight) return;
+      if (event.pointerType !== 'mouse' || !motionEnabled() || scrollY > stage.offsetHeight) return;
       aimX = (event.clientX - innerWidth / 2) * 0.48;
       aimY = (event.clientY - innerHeight / 2) * 0.22;
       refresh();
