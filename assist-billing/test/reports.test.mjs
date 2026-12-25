@@ -71,7 +71,7 @@ test('authenticated reports paginate, deduplicate, ignore refunded units, redact
   assert.equal(result.status,200)
   const body=await result.json()
   assert.equal(body.sales.length,40)
-  assert.equal(body.plans.length,4)
+  assert.equal(body.plans.length,5)
   assert.equal(body.sales[0].units,3)
   assert.equal(body.sales[0].orders,2)
   assert.equal(body.sales[1].units,1)
@@ -83,14 +83,14 @@ test('authenticated reports paginate, deduplicate, ignore refunded units, redact
   assert(!JSON.stringify(body).includes('hidden'))
 })
 
-test('all four tiers resolve emails by membership when no profile is available',async()=>{
+test('all five tiers resolve emails by membership when no profile is available',async()=>{
  const list=entries=>({list:async()=>entries})
  const data=await getReport({
   payments:list(assist.map((p,i)=>({...payment,id:'pay_'+i,product_id:p.id,variant_id:p.variant,membership_id:'mem_'+i}))),
   memberships:list(assist.map((p,i)=>({...membership,product_id:p.id,variant_id:p.variant,id:'mem_'+i}))),
   members:list([]),
  })
- assert.equal(data.subscriptions.length,4)
+ assert.equal(data.subscriptions.length,5)
  assert(data.subscriptions.every(s=>s.customer===payment.customer_email))
  assert(data.sales.every(s=>!s.units))
 })

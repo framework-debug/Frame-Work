@@ -22,8 +22,20 @@ export function nextFirst(signup: string) {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1, 2, 30)).toISOString()
 }
 
+// The two cutoffs fall on the same UTC and Indian calendar dates.
+export function nextLearn(start: number) {
+  const date = new Date(start)
+  const year = date.getUTCFullYear()
+  const month = date.getUTCMonth()
+  for (const day of [1, 15]) {
+    const cutoff = Date.UTC(year, month, day, 2, 30)
+    if (start < cutoff) return new Date(cutoff).toISOString()
+  }
+  return new Date(Date.UTC(year, month + 1, 1, 2, 30)).toISOString()
+}
+
 async function handle(event: Activation, client: WhopClient) {
-  if (event.type !== 'membership.activated') return 'ignored'
+  if (event.type !== 'membership.activated' && event.type !== 'membership.updated') return 'ignored'
 
   // Signed Whop test deliveries have no account and contain fictional IDs.
   if (!event.account_id) {
@@ -37,30 +49,33 @@ async function handle(event: Activation, client: WhopClient) {
 
   const activation = event.data
   if (event.account_id !== account || !isAssist(activation)) return 'ignored'
+  const learn = activation.variant_id === 'plan_kKWqcBKCkSIPT'
+  if (event.type === 'membership.updated' && !learn) return 'ignored'
   const id = activation.id
   const m = await client.memberships.retrieve({ id })
   if (!isAssist(m) || m.id !== id || m.variant_id !== activation.variant_id ||
-      m.status !== 'active' || m.billing_period_days !== 30 || m.cancel_at_period_end ||
+      m.status !== 'active' || m.billing_period_days !== (learn ? 15 : 30) || m.cancel_at_period_end ||
       m.canceled_at || m.expires_at || m.most_recent_action === 'paused_at' ||
       m.collection_method === 'send_invoice' || m.split_pay_required_payments ||
       m.renewal_price?.currency !== 'usd' || !(Number(m.renewal_price.amount) > 0)) {
     return 'ignored'
   }
 
-  // Always derive the date from signup, never from retry time or an existing renewal.
-  const target = nextFirst(m.created_at)
+  // Re-read the live period so replays and updates from our own PATCH converge.
+  if (learn && Number(m.renewal_price.amount) !== 11.99) return 'ignored'
   const end = Date.parse(m.current_period_end ?? '')
   const start = Date.parse(m.current_period_start ?? '')
   if (!Number.isFinite(start) || !Number.isFinite(end)) throw Error('Incomplete billing period')
+  const target = learn ? nextLearn(start) : nextFirst(m.created_at)
   // Ignore replays after a renewal under the previous midnight UTC schedule.
-  if (start >= Date.parse(target) - 150 * 60_000 || end === Date.parse(target)) return 'already processed'
+  if ((!learn && start >= Date.parse(target) - 150 * 60_000) || end === Date.parse(target)) return 'already processed'
   if (Date.parse(target) <= Date.now() || end <= Date.now()) {
     // Whop cannot backdate a renewal. Flag this for review instead of issuing a charge.
     throw Error('Renewal deadline passed')
   }
   const updated = await client.memberships.update(
     { id, current_period_end: target },
-    { idempotencyKey: `assist-first-0800ist-${id}-${target.slice(0, 10)}` },
+    { idempotencyKey: `assist-${learn ? 'learn' : 'first'}-0800ist-${id}-${target.slice(0, 10)}` },
   )
   if (updated.id !== id || Date.parse(updated.current_period_end ?? '') !== Date.parse(target)) {
     throw Error('Renewal date was not confirmed')

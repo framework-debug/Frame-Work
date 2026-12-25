@@ -45,6 +45,7 @@ const catalog = [
   ['prod_Y8Pp5n6mHFQ64', 'plan_KEYT13YSpSsVI', 'FW-7BQM64', 'Assist Plus', 'assist'],
   ['prod_ceXlwdYryacgZ', 'plan_0eOMhO9BuxnTG', 'FW-XENYJV', 'Assist Pro', 'assist'],
   ['prod_Sg8Zej0unuQhG', 'plan_vvZYvXtQxUlWY', 'FW-RABZ69', 'Assist Studio Premium', 'assist'],
+  ['prod_nm36zdZwWkTBp', 'plan_kKWqcBKCkSIPT', 'FW-LRN8K2', 'Assist Learn', 'assist'],
 ] as const
 
 export const products = catalog.map(([id, variant, code, name, kind]) => ({ id, variant, code, name, kind }))

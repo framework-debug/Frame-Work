@@ -213,3 +213,41 @@
   outline-offset: 4px;
   scroll-margin-top: 40px;
 }
+
+#learn {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  grid-template: auto auto / 1fr 1fr 1fr;
+  column-gap: 4vw;
+  align-items: center;
+  --accent: var(--orange);
+}
+#learn .price small {
+  display: block;
+  margin-top: 5px;
+}
+#learn .plan-code {
+  display: block;
+  margin-bottom: 0;
+}
+#learn > button {
+  grid-column: 1;
+}
+@media (max-width: 900px) {
+  #learn {
+    grid-template-columns: 1fr 1fr;
+  }
+  #learn > div:last-of-type {
+    grid-column: 2;
+    grid-row: 1 / 4;
+  }
+}
+@media (max-width: 650px) {
+  #learn {
+    grid-template-columns: 1fr;
+    row-gap: 14px;
+  }
+  #learn > div:last-of-type {
+    grid-area: auto;
+  }
+}

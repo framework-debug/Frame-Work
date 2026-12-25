@@ -96,3 +96,31 @@ test('signed Whop sample checks permissions and does not look up fake IDs', asyn
   const sample = signed(signup(), {account_id: undefined})
   assert.match(await (await receive(sample, key, () => client)).text(), /permissions confirmed/)
 })
+
+test('Learn anchors each period on the next 1st or 15th at 08:00 IST, including retries', async () => {
+  const m = signup(['plan_kKWqcBKCkSIPT','prod_nm36zdZwWkTBp','11.99'])
+  m.billing_period_days = 15
+  const updates = []
+  const api = { memberships: {
+    retrieve: async () => m,
+    update: async patch => { updates.push(patch); return Object.assign(m, patch) },
+  }}
+  for (const [start, target] of [
+    ['2031-12-31T23:59:59Z','2032-01-01'],
+    ['2032-01-01T02:30:00Z','2032-01-15'],
+    ['2032-01-15T02:29:59Z','2032-01-15'],
+    ['2032-01-15T02:30:00Z','2032-02-01'],
+    ['2032-02-15T02:30:01Z','2032-03-01'],
+    ['2033-02-15T02:30:00Z','2033-03-01'],
+  ]) {
+    m.current_period_start = start
+    m.current_period_end = new Date(Date.parse(start) + 15 * 86400000).toISOString()
+    const type = updates.length ? 'membership.updated' : 'membership.activated'
+    const send = async () => (await receive(signed(m,{type}),key,()=>api)).text()
+    assert.equal(await send(),'scheduled')
+    assert.deepEqual(updates.at(-1),{id:m.id,current_period_end:target+'T02:30:00.000Z'})
+    assert.equal(await send(),'already processed')
+  }
+  assert.equal(updates.length,6)
+  assert.equal(await (await receive(signed(signup(),{type:'membership.updated'}),key,()=>({}))).text(),'ignored')
+})
