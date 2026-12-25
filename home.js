@@ -205,7 +205,10 @@ function glassRenderer(canvas) {
   const frame = document.querySelector('.reel-frame');
   const shelf = document.querySelector('.shelf');
   const track = document.querySelector('.shelf-track');
-  const media = matchMedia('(prefers-reduced-motion: no-preference) and (min-height:611px)');
+  // Only pin scenes on larger screens with a precise pointing device.
+  const media = matchMedia(
+    '(min-width: 761px) and (min-height: 611px) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+  );
   const clamp = (value) => Math.max(0, Math.min(1, value));
   let lens,
     request,
@@ -219,25 +222,34 @@ function glassRenderer(canvas) {
   }
   function setup() {
     document.body.classList.toggle('scrolling', media.matches);
-    travel = Math.max(0, track.offsetWidth - shelf.clientWidth);
-    shelf.style.height = media.matches ? stage.offsetHeight + travel + 'px' : '';
-    mast.style.opacity = '';
     if (!media.matches) {
+      window.removeEventListener('scroll', refresh);
+      window.removeEventListener('resize', setup);
+      mast.classList.remove('rendered');
       foot.inert = examples.inert = false;
-      for (const el of [mast, examples, pitch, foot, track]) el.removeAttribute('style');
+      for (const el of [mast, examples, pitch, foot, track, shelf]) el.removeAttribute('style');
       x = y = aimX = aimY = 0;
+      return;
     }
+    window.addEventListener('scroll', refresh, { passive: true });
+    window.addEventListener('resize', setup);
+    travel = Math.max(0, track.offsetWidth - shelf.clientWidth);
+    shelf.style.height = stage.offsetHeight + travel + 'px';
+    mast.style.opacity = '';
+    mast.classList.toggle('rendered', !!lens);
     lens?.resize();
-    if (!media.matches) lens?.draw(0, 0, 0);
     refresh();
   }
-  function init() {
+  async function init() {
+    setup();
+    if (!media.matches || lens) return;
     try {
+      await document.fonts.load('625 400px Archivo');
+      if (!media.matches || lens) return;
       lens = glassRenderer(canvas);
     } catch (error) {
       console.warn('Optical rendering unavailable', error);
     }
-    mast.classList.toggle('rendered', !!lens);
     setup();
   }
   function update() {
@@ -290,9 +302,7 @@ function glassRenderer(canvas) {
     } else examples.scrollIntoView();
     buttons[0].focus({ preventScroll: true });
   });
-  window.addEventListener('scroll', refresh, { passive: true });
-  window.addEventListener('resize', setup);
-  media.addEventListener('change', setup);
+  media.addEventListener('change', init);
   window.addEventListener(
     'pointermove',
     (event) => {
@@ -314,6 +324,5 @@ function glassRenderer(canvas) {
     refresh();
   });
   canvas.addEventListener('webglcontextrestored', init);
-  setup();
-  document.fonts.load('625 400px Archivo').then(init, init);
+  init();
 })();

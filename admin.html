@@ -40,11 +40,11 @@
           <div><small>Whop / All time</small><h1>Overview<span>.</span></h1></div>
           <div class="actions"><p id="sync"></p><button id="refresh">↻ &nbsp;Refresh</button></div>
         </div>
-        <div id="stats" class="stats"></div>
-        <nav aria-label="Reports" id="reports">
-          <button data-view="sales" aria-pressed="true">Product sales</button>
-          <button data-view="subscriptions" aria-pressed="false">Subscriptions</button>
+        <div id="stats" class="stats" hidden></div>
+        <nav aria-label="Reports" id="reports" hidden>
+          <button data-view="subscriptions" aria-pressed="true">Subscriptions</button>
           <button data-view="orders" aria-pressed="false">Orders</button>
+          <button data-view="sales" aria-pressed="false">Product sales</button>
         </nav>
         <section id="report" hidden>
           <div id="filters" role="group" aria-label="Subscription status" hidden></div>
@@ -52,6 +52,7 @@
             <label class="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg>
               <input id="search" aria-label="Search report" type="search" autocomplete="off">
             </label>
+            <select id="sort" aria-label="Sort report"></select>
             <select id="filter" aria-label="Filter results"></select>
             <p id="results" role="status"></p>
           </div>
@@ -66,7 +67,7 @@
       </section>
     </main>
     <dialog id="profile" aria-labelledby="buyer">
-      <header><small>Assist / Buyer profile</small><button aria-label="Close profile" id="close-profile">×</button></header>
+      <header><small><span id="detail-title"></span></small><button aria-label="Close profile" id="close-profile">×</button></header>
       <h2 id="buyer"></h2><p id="identity"></p>
       <div id="memberships"></div>
       <p class="notice" role="status" id="profile-status"></p>

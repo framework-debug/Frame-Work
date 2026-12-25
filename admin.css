@@ -110,3 +110,26 @@ body:has(dialog[open]) { overflow:hidden; }
   .top:has(#sign-out:not([hidden])) .actions a {display:none}
   input, select {font-size:16px}
 }
+#sort, #filter { max-width:100%; }
+#identity, .record, td > span { min-width:0; overflow-wrap:anywhere; }
+.record > button { margin:12px 6px 0 0; }
+.record .split button { max-width:100%; }
+.refunded,.reversed,.partial_refund { background:#462529; color:#ffbcbc; }
+@media(max-width:800px) {
+  .toolbar select { flex:1 1 140px; min-width:0; }
+  #results { width:100%; }
+  .stats > div:last-child { grid-column:1/-1; }
+  #login-form input { min-width:0; width:100%; }
+  #sync { max-width:55%; }
+  nav { justify-content:space-between; gap:6px; }
+}
+@media(min-width:801px) {
+  .top:has(#sign-out:not([hidden])) { padding:14px 0; }
+  #orders-panel { padding-top:26px; }
+  .intro h1 { font-size:46px; margin-top:4px; }
+  .stats { margin:22px 0 10px; padding:16px 0; }
+  .stats strong { font-size:32px; margin-top:2px; }
+  #filters { margin-top:16px; }
+  .toolbar { margin:16px 0; }
+  th, td { padding:12px; }
+}

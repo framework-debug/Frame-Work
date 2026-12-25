@@ -440,15 +440,12 @@ summary::-webkit-details-marker {
 }
 @media (max-width: 760px) {
   .pitch {
-    top: calc(var(--nav) + 5svh);
-    max-width: calc(100% - 2 * var(--gutter));
     font-size: clamp(17px, 4.4vw, 22px);
   }
   .mast-foot {
     flex-direction: column;
     gap: clamp(22px, 4.5svh, 44px);
     align-items: stretch;
-    bottom: 4.6%;
   }
   .mast-foot h2 {
     font-size: clamp(30px, 8.9vw, 44px);
@@ -472,7 +469,7 @@ summary::-webkit-details-marker {
     letter-spacing: -0.035em;
   }
   .examples {
-    gap: 4vh;
+    gap: 24px;
     align-content: center;
   }
   .marquee {
@@ -481,7 +478,7 @@ summary::-webkit-details-marker {
   .project-stage {
     display: flex;
     flex-direction: column;
-    gap: 3vh;
+    gap: 20px;
     align-items: stretch;
     padding-bottom: 0;
   }
@@ -531,13 +528,10 @@ summary::-webkit-details-marker {
   }
   .shelf-heading,
   .shelf .product-card {
-    width: 87vw;
-    max-width: 80vh;
-    padding: var(--gutter);
-    height: max(540px, 100svh);
+    border-right: 0;
   }
   .shelf-heading h2 {
-    font-size: 16vw;
+    font-size: min(16vw, 64px);
   }
   .assist > div:first-child {
     position: relative;
@@ -551,11 +545,6 @@ summary::-webkit-details-marker {
   }
   .plan-stack a {
     padding: 28px;
-    min-height: 300px;
-    margin-bottom: 44px;
-  }
-  .plan-stack p {
-    margin-top: 3.2em;
   }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 611px) {
@@ -587,7 +576,7 @@ summary::-webkit-details-marker {
     height: 240svh;
   }
 }
-@media (prefers-reduced-motion: reduce), (max-height: 610px) {
+@media (prefers-reduced-motion: reduce), (max-height: 610px), (max-width: 760px), (pointer: coarse), (pointer: none) {
   .reel,
   .shelf-window {
     height: auto;
@@ -615,7 +604,41 @@ summary::-webkit-details-marker {
     padding: var(--gutter);
   }
 }
-@media (prefers-reduced-motion: reduce) and (max-width: 760px), (max-height: 610px) and (max-width: 760px) {
+@media (max-width: 760px) {
+  .mast {
+    height: auto;
+    min-height: min(100svh, 690px);
+    padding: calc(var(--nav) + 32px) var(--gutter) 32px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    gap: 36px;
+  }
+  .pitch, .mast-foot {
+    position: static;
+    width: 100%;
+    max-width: none;
+  }
+  #wordmark {
+    transform: none;
+  }
+  .examples {
+    height: auto;
+    padding-block: 36px 48px;
+  }
+  .shelf .rule-link {
+    margin-top: 10px;
+  }
+  .shelf-heading, .shelf .product-card {
+    padding-block: 22px;
+  }
+  .cover-link {
+    gap: 14px;
+  }
+  .plan-stack p {
+    margin: 24px 0 0;
+  }
+}
+@media (max-width: 560px) {
   .shelf-heading,
   .shelf .product-card {
     width: 100%;
@@ -639,14 +662,12 @@ summary::-webkit-details-marker {
 }
 @media (max-width: 760px) and (max-height: 735px) {
   .pitch {
-    top: calc(var(--nav) + 24px);
     font-size: 16px;
   }
   .mast-foot h2 {
     font-size: 30px;
   }
   .mast-foot {
-    bottom: 4%;
     gap: 20px;
   }
 }
