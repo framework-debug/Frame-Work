@@ -16,7 +16,7 @@
   let timeout;
 
   window.frameworkCheckoutComplete = plan => {
-    if (dialog.open && plan === activePlan) window.location.assign('thank-you.html');
+    if (dialog.open && plan === activePlan) window.location.replace('thank-you.html');
   };
 
   dialog.addEventListener('close', () => {

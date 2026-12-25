@@ -6,8 +6,7 @@
     const remaining = deadline - Date.now();
     if (remaining <= 0) {
       window.close();
-      // Browsers can prevent closing a tab opened by the customer.
-      setTimeout(() => window.location.replace('index.html'), 150);
+      countdown.textContent = "You can close this tab now.";
       return;
     }
     const seconds = Math.ceil(remaining / 1000);

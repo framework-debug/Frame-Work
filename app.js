@@ -384,7 +384,7 @@ if(grid || gallery){
         const response = await fetch(base+'/admin-download',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${session.token}`},body:JSON.stringify({plan_id:plan})});
         const data = await response.json(); if (!response.ok || !data.download_url) throw new Error(data.error || 'Download could not be prepared.');
         sessionStorage.setItem('framework-download', JSON.stringify({ url: data.download_url, email: 'jaymrin01@gmail.com', product: product.name, archived: data.archived }));
-        window.location.assign('thank-you.html');
+        window.location.replace('thank-you.html');
       } catch (error) { status.textContent = error.message || 'Unable to prepare your download.'; }
       finally { button.disabled = false; }
     });
