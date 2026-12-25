@@ -120,15 +120,72 @@ const whopCheckoutLinks = {
 };
 function fileSize(bytes){return `${(bytes/1048576).toFixed(2)} MB`}
 
+// Shared bag. Each item keeps its own checkout and fulfillment path.
 const countNodes = document.querySelectorAll('[data-cart-count]');
-function readCart(){try{return JSON.parse(localStorage.getItem('framework-cart')||'[]')}catch{return []}}
-function updateCartCount(){const total=readCart().reduce((sum,item)=>sum+item.qty,0);countNodes.forEach(node=>node.textContent=total)}
+function readCart(){
+  try {
+    const entries = JSON.parse(localStorage.getItem('framework-cart') || '[]');
+    return entries.filter(item => item && Number.isSafeInteger(item.qty) && item.qty > 0 &&
+      products.some(p => p.name === item.name));
+  } catch { return []; }
+}
+function updateCartCount(){
+  const total = readCart().reduce((sum,item) => sum+item.qty,0);
+  countNodes.forEach(node => node.textContent=total);
+}
+function saveBag(items){
+  try { localStorage.setItem('framework-cart',JSON.stringify(items)); }
+  catch { return false; }
+  updateCartCount();
+  return true;
+}
 updateCartCount();
+const bag = document.createElement('dialog');
+bag.className='bag-panel';
+bag.setAttribute('aria-labelledby','bag-name');
+document.body.append(bag);
+function renderBag(){
+  const items=readCart();
+  bag.innerHTML=`
+    <header><h2 id="bag-name">Your bag</h2>
+      <form method="dialog"><button aria-label="Close bag"></button></form>
+    </header>
+    <p>${items.length ? 'Choose a product to check out separately.' : 'Your bag is empty.'}</p>
+    ${items.map((item,i)=>{
+      const product=products.find(p=>p.name===item.name);
+      return `<div class="bag-row">
+        <a href="shop.html?product=${product.code}">${product.name} <i class="arrow"></i>
+          <small>$${product.price.toFixed(2)}${item.qty>1?' each · '+item.qty+' in bag':''}</small>
+        </a>
+        <button type="button" data-remove="${i}" aria-label="Remove ${product.name}"></button>
+      </div>`;
+    }).join('')}
+    <a class="rule-link" href="shop.html">Browse the shop <i class="arrow"></i></a>`;
+}
+document.querySelector('.bag-toggle')?.addEventListener('click',()=>{
+  renderBag();
+  bag.showModal();
+});
+bag.addEventListener('click',event=>{
+  const button=event.target.closest('[data-remove]');
+  if(button){
+    const items=readCart();
+    items.splice(Number(button.dataset.remove),1);
+    if(saveBag(items)) {
+      renderBag();
+      bag.querySelector('button').focus();
+    }
+  } else if(event.target===bag && event.clientX<bag.getBoundingClientRect().left) bag.close();
+});
+window.addEventListener('pageshow',updateCartCount);
+window.addEventListener('storage',()=>{
+  updateCartCount();
+  if(bag.open)renderBag();
+});
 
 const grid=document.querySelector('#product-grid');
-if(grid){
-  let activeFilter='all';
-  let sortMode='featured';
+const gallery=document.querySelector('#home-products');
+if(grid || gallery){
   const artContent={
     ui:'<span class="mini-window"><i></i><i></i><i></i><b></b><b></b><b></b></span><span class="art-caption">GOOD FORM<br>FOLLOWS FUNCTION</span>',
     code:'<span class="code-stamp">{ }</span><span class="art-caption">SMALL PARTS<br>BIG POSSIBILITIES</span>',
@@ -171,94 +228,167 @@ if(grid){
     team:'<span class="team-layout"><i></i><b></b><b></b><b></b><small>TEAM / 08</small></span><span class="art-caption">MAKE ROOM<br>FOR THE TEAM</span>',
     max:'<span class="max-stack"><i></i><i></i><i></i><b>FW</b><small>STUDIO MAX</small></span>'
   };
-  function renderProducts(){
-    let items=products.filter(p=>activeFilter==='all'||p.category===activeFilter);
-    if(sortMode==='low')items.sort((a,b)=>a.price-b.price);
-    if(sortMode==='high')items.sort((a,b)=>b.price-a.price);
-    grid.querySelectorAll('.product-card').forEach(card=>{window.motionObserver?.unobserve(card);window.productMotionObserver?.unobserve(card)});
-    grid.innerHTML=items.map(p=>{
-      const index=products.indexOf(p);
-      const file=productFiles[p.name];
-      const attachment=file?'<span class="product-attachment">PACKAGE INCLUDED</span>':'';
-      return `<article class="product-card" data-product-id="${index}"><button class="product-art product-open art-${p.visual}" data-details="${index}" aria-label="Open ${p.name} details"><span class="product-number">FW—${String(index+1).padStart(2,'0')}</span>${artContent[p.visual]}</button><div class="product-info"><div class="product-meta"><span>${p.type}</span><span>${String(index+1).padStart(2,'0')} / 40</span></div><button class="product-title" data-details="${index}">${p.name}</button><p>${p.desc}</p><div class="product-attachment-row">${attachment}</div><div class="product-buy"><span class="product-price">$${p.price}</span><button class="add-button" data-add="${index}" ${file ? `aria-label="Add ${p.name} to cart"` : `disabled aria-label="${p.name}: Product is Out Of Stock For Now"`}>${file ? 'ADD <span>+</span>' : 'OUT OF STOCK'}</button></div></div></article>`;
+  function cover(p){
+    const number=String(products.indexOf(p)+1).padStart(2,'0');
+    return `<span class="product-number">FW—${number}</span>${artContent[p.visual]}`;
+  }
+  if(gallery){
+    gallery.innerHTML=['landing','commerce','code','icons','dash'].map(visual=>{
+      const p=products.find(item=>item.visual===visual);
+      return `<article class="product-card">
+        <a href="shop.html?product=${p.code}" class="cover-link">
+          <div class="product-art art-${p.visual}" aria-hidden="true">${cover(p)}</div>
+          <div><h3>${p.name} <i class="arrow"></i></h3><small>$${p.price.toFixed(2)}</small></div>
+        </a>
+      </article>`;
     }).join('');
-    revealElements(grid.querySelectorAll('.product-card'));
-    observeProductMotion(grid.querySelectorAll('.product-card'));
+    observeProductMotion(gallery.querySelectorAll('.product-card'));
   }
-  renderProducts();
-  document.querySelectorAll('.filter-button').forEach(button=>button.addEventListener('click',()=>{document.querySelector('.filter-button.active')?.classList.remove('active');button.classList.add('active');activeFilter=button.dataset.filter;renderProducts()}));
-  document.querySelector('#sort-products').addEventListener('change',event=>{sortMode=event.target.value;renderProducts()});
-  const productDialog=document.querySelector('#product-dialog');
-  function showToast(message){const toast=document.querySelector('#cart-toast');toast.textContent=message;toast.hidden=false;clearTimeout(window.cartToastTimer);window.cartToastTimer=setTimeout(()=>toast.hidden=true,2600)}
-  function addProduct(index,button){const product=products[index];const cart=readCart();const found=cart.find(item=>item.name===product.name);if(found)found.qty++;else cart.push({name:product.name,price:product.price,qty:1});try{localStorage.setItem('framework-cart',JSON.stringify(cart))}catch{}updateCartCount();if(button){button.innerHTML='ADDED <span>✓</span>';setTimeout(()=>{button.innerHTML='ADD <span>+</span>'},900)}return product}
-  function openProduct(index) {
-    const product = products[index];
-    const file = productFiles[product.name];
-    const paymentLink = paypalPaymentLinks[product.name];
-    const whopCheckoutLink = whopCheckoutLinks[product.name];
-    document.querySelector('#dialog-product-meta').textContent = `${product.type} · FRAMEWORK / ${String(index + 1).padStart(2, '0')}`;
-    document.querySelector('#dialog-product-name').textContent = product.name;
-    document.querySelector('#dialog-product-id').textContent = product.code;
-    document.querySelector('#dialog-product-description').textContent = product.desc;
-    document.querySelector('#dialog-product-price').textContent = `$${product.price.toFixed(2)}`;
-    const art = document.querySelector('#dialog-product-art');
-    art.className = `dialog-art product-art art-${product.visual}`;
-    art.innerHTML = `<span class="product-number">FW—${String(index + 1).padStart(2, '0')}</span>${artContent[product.visual]}`;
-    const filePanel = document.querySelector('#dialog-file');
-    filePanel.hidden = !file;
-    if (file) document.querySelector('#dialog-file-size').textContent = fileSize(file);
-    const buyNow = document.querySelector('#buy-now');
-    buyNow.dataset.buy = index;
-    buyNow.hidden = false;
-    buyNow.disabled = !file;
-    buyNow.textContent = file ? 'Continue to checkout ↗' : 'Product is Out Of Stock For Now';
-    document.querySelector('#checkout-panel').hidden = true;
-    document.querySelector('#checkout-email-form').hidden = false;
-    document.querySelector('#checkout-options').hidden = true;
-    document.querySelector('#admin-checkout').hidden = true;
-    document.querySelector('#checkout-email-form').reset();
-    document.querySelector('#admin-checkout-password').value = '';
-    document.querySelector('#checkout-status').textContent = '';
-    document.querySelector('#dialog-note').firstChild.textContent = 'Secure checkout · ';
-    productDialog.showModal();
-  }
-  grid.addEventListener('click',event=>{const button=event.target.closest('[data-add]');if(button){const product=addProduct(Number(button.dataset.add),button);showToast(`${product.name} added to your bag`);return}const details=event.target.closest('[data-details]');if(details)openProduct(Number(details.dataset.details))});
-  document.querySelector('.dialog-close').addEventListener('click',()=>productDialog.close());
-  productDialog.addEventListener('click',event=>{if(event.target===productDialog)productDialog.close()});
-  document.querySelector('#buy-now').addEventListener('click', () => { document.querySelector('#checkout-panel').hidden = false; document.querySelector('#checkout-email').focus(); });
-  document.querySelector('#checkout-email-form').addEventListener('submit', event => {
-    event.preventDefault();
-    const email = document.querySelector('#checkout-email').value.trim();
-    const product = products[Number(document.querySelector('#buy-now').dataset.buy)];
-    const status = document.querySelector('#checkout-status'); status.textContent = '';
-    document.querySelector('#admin-checkout').hidden = email.toLowerCase() !== 'jaymrin01@gmail.com';
-    document.querySelector('#checkout-options').hidden = email.toLowerCase() === 'jaymrin01@gmail.com';
-    if (email.toLowerCase() === 'jaymrin01@gmail.com') { document.querySelector('#admin-checkout-password').focus(); return; }
-    const whop = document.querySelector('#whop-product-checkout'); const paypal = document.querySelector('#paypal-product-checkout');
-    const link = whopCheckoutLinks[product.name]; whop.hidden = !link;
-    if (link) { const url = new URL(link); url.searchParams.set('email', email); whop.href = url.href; }
-    paypal.hidden = true;
-    status.textContent = 'Enter the same email address on the Whop payment page.';
-  });
-  document.querySelector('#admin-download').addEventListener('click', async event => {
-    const button = event.currentTarget, status = document.querySelector('#checkout-status');
-    const product = products[Number(document.querySelector('#buy-now').dataset.buy)];
-    const plan = whopCheckoutLinks[product.name]?.split('/').pop();
-    const password = document.querySelector('#admin-checkout-password').value;
-    if (!password) { status.textContent = 'Enter your admin password.'; return; }
-    button.disabled = true; status.textContent = 'Signing in and preparing your download…';
-    const base = 'https://ynfjdxfvhxayqlmfxecj.supabase.co/functions/v1/framework-admin';
-    try {
-      const login = await fetch(base+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'jaymrin01@gmail.com',password})});
-      const session = await login.json(); if (!login.ok || !session.token) throw new Error(session.error || 'Sign-in failed.');
+  if(grid) initShop();
+  function initShop(){
+    const query = new URLSearchParams(location.search);
+    const filters = [...document.querySelectorAll('.filter-button')];
+    let activeFilter=filters.find(item=>item.dataset.filter===query.get('category'))?.dataset.filter || 'all';
+    let sortMode='featured';
+    function renderProducts(){
+      filters.forEach(button=>{
+        const selected=button.dataset.filter===activeFilter;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', selected);
+      });
+      let items=products.filter(p=>activeFilter==='all'||p.category===activeFilter);
+      if(sortMode==='low')items.sort((a,b)=>a.price-b.price);
+      if(sortMode==='high')items.sort((a,b)=>b.price-a.price);
+      grid.querySelectorAll('.product-card').forEach(card=>{window.motionObserver?.unobserve(card);window.productMotionObserver?.unobserve(card)});
+      grid.innerHTML=items.map(p=>{
+        const index=products.indexOf(p);
+        const file=productFiles[p.name];
+        return `<article class="product-card" data-product-id="${index}">
+          <button class="product-art product-open art-${p.visual}" data-details="${index}" aria-label="Open ${p.name} details">${cover(p)}</button>
+          <div class="product-info">
+            <div class="product-meta">${p.category}</div>
+            <button class="product-title" data-details="${index}">${p.name}</button>
+            <p>${p.desc}</p>
+            <div class="product-buy">
+              <span class="product-price">$${p.price.toFixed(2)}</span>
+              <button class="add-button" data-add="${index}" ${file ? `aria-label="Add ${p.name} to bag"` : 'disabled'}>${file ? 'Add to bag' : 'Out of stock'}</button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+      revealElements(grid.querySelectorAll('.product-card'));
+      observeProductMotion(grid.querySelectorAll('.product-card'));
+    }
+    renderProducts();
+    filters.forEach(button=>button.addEventListener('click',()=>{
+      activeFilter=button.dataset.filter;
+      renderProducts();
+    }));
+    document.querySelector('#sort-products').addEventListener('change',event=>{sortMode=event.target.value;renderProducts()});
+    const productDialog=document.querySelector('#product-dialog');
+    function showToast(message){const toast=document.querySelector('#cart-toast');toast.textContent=message;toast.hidden=false;clearTimeout(window.cartToastTimer);window.cartToastTimer=setTimeout(()=>toast.hidden=true,2600)}
+    function addProduct(index,button){
+      const product=products[index];
+      if(!productFiles[product.name])return;
+      const cart=readCart();
+      const found=cart.find(item=>item.name===product.name);
+      if(found)found.qty++;
+      else cart.push({name:product.name,price:product.price,qty:1});
+      if(!saveBag(cart)){
+        showToast('Bag storage is unavailable. Open the product to check out directly.');
+        return;
+      }
+      button.textContent='Added';
+      setTimeout(()=>{button.textContent='Add to bag'},900);
+      showToast(product.name+' added to your bag');
+    }
+    function openProduct(index) {
+      const product = products[index];
+      const file = productFiles[product.name];
+      document.querySelector('#dialog-product-meta').textContent = `${product.type} · FRAMEWORK / ${String(index + 1).padStart(2, '0')}`;
+      document.querySelector('#dialog-product-name').textContent = product.name;
+      document.querySelector('#dialog-product-id').textContent = product.code;
+      document.querySelector('#dialog-product-description').textContent = product.desc;
+      document.querySelector('#dialog-product-price').textContent = `$${product.price.toFixed(2)}`;
+      const art = document.querySelector('#dialog-product-art');
+      art.className = `dialog-art product-art art-${product.visual}`;
+      art.innerHTML = cover(product);
+      const filePanel = document.querySelector('#dialog-file');
+      filePanel.hidden = !file;
+      if (file) document.querySelector('#dialog-file-size').textContent = fileSize(file);
+      const buyNow = document.querySelector('#buy-now');
+      buyNow.dataset.buy = index;
+      buyNow.hidden = false;
+      buyNow.disabled = !file;
+      buyNow.textContent = file ? 'Continue to checkout ↗' : 'Out of stock';
+      document.querySelector('#checkout-panel').hidden = true;
+      document.querySelector('#checkout-email-form').hidden = false;
+      document.querySelector('#checkout-options').hidden = true;
+      document.querySelector('#admin-checkout').hidden = true;
+      document.querySelector('#checkout-email-form').reset();
+      document.querySelector('#admin-login-email').value = '';
       document.querySelector('#admin-checkout-password').value = '';
-      const response = await fetch(base+'/admin-download',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${session.token}`},body:JSON.stringify({plan_id:plan})});
-      const data = await response.json(); if (!response.ok || !data.download_url) throw new Error(data.error || 'Download could not be prepared.');
-      sessionStorage.setItem('framework-download', JSON.stringify({ url: data.download_url, email: 'jaymrin01@gmail.com', product: product.name, archived: data.archived }));
-      window.location.assign('thank-you.html');
-    } catch (error) { status.textContent = error.message || 'Unable to prepare your download.'; }
-    finally { button.disabled = false; }
-  });
+      document.querySelector('#checkout-status').textContent = '';
+      document.querySelector('#dialog-note').firstChild.textContent = 'Secure checkout · ';
+      productDialog.showModal();
+      productDialog.scrollTop=0;
+    }
+    grid.addEventListener('click',event=>{
+      const button=event.target.closest('[data-add]');
+      if(button)return addProduct(Number(button.dataset.add),button);
+      const details=event.target.closest('[data-details]');
+      if(details)openProduct(Number(details.dataset.details));
+    });
+    const requested=products.findIndex(product=>product.code===query.get('product'));
+    if(requested!==-1)openProduct(requested);
+    productDialog.addEventListener('close',()=>{
+      if(query.has('product')){
+        query.delete('product');
+        history.replaceState(null,'',location.pathname+(query.size?'?'+query:''));
+      }
+    });
+    document.querySelector('.dialog-close').addEventListener('click',()=>productDialog.close());
+    productDialog.addEventListener('click',event=>{if(event.target===productDialog)productDialog.close()});
+    document.querySelector('#buy-now').addEventListener('click', () => { document.querySelector('#checkout-panel').hidden = false; document.querySelector('#checkout-email').focus(); });
+    document.querySelector('#checkout-email-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const email = document.querySelector('#checkout-email').value.trim();
+      const product = products[Number(document.querySelector('#buy-now').dataset.buy)];
+      const status = document.querySelector('#checkout-status'); status.textContent = '';
+      document.querySelector('#admin-checkout').hidden = email.toLowerCase() !== 'jaymrin01@gmail.com';
+      document.querySelector('#checkout-options').hidden = email.toLowerCase() === 'jaymrin01@gmail.com';
+      if (email.toLowerCase() === 'jaymrin01@gmail.com') {
+        document.querySelector('#admin-login-email').value = email;
+        document.querySelector('#admin-checkout-password').focus();
+        return;
+      }
+      const whop = document.querySelector('#whop-product-checkout'); const paypal = document.querySelector('#paypal-product-checkout');
+      const link = whopCheckoutLinks[product.name]; whop.hidden = !link;
+      if (link) { const url = new URL(link); url.searchParams.set('email', email); whop.href = url.href; }
+      paypal.hidden = true;
+      status.textContent = 'Enter the same email address on the Whop payment page.';
+    });
+    document.querySelector('#admin-checkout').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.querySelector('#admin-download'), status = document.querySelector('#checkout-status');
+      const product = products[Number(document.querySelector('#buy-now').dataset.buy)];
+      const plan = whopCheckoutLinks[product.name]?.split('/').pop();
+      const password = document.querySelector('#admin-checkout-password').value;
+      if (!password) { status.textContent = 'Enter your admin password.'; return; }
+      button.disabled = true; status.textContent = 'Signing in and preparing your download…';
+      const base = 'https://ynfjdxfvhxayqlmfxecj.supabase.co/functions/v1/framework-admin';
+      try {
+        const login = await fetch(base+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'jaymrin01@gmail.com',password})});
+        const session = await login.json(); if (!login.ok || !session.token) throw new Error(session.error || 'Sign-in failed.');
+        document.querySelector('#admin-checkout-password').value = '';
+        const response = await fetch(base+'/admin-download',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${session.token}`},body:JSON.stringify({plan_id:plan})});
+        const data = await response.json(); if (!response.ok || !data.download_url) throw new Error(data.error || 'Download could not be prepared.');
+        sessionStorage.setItem('framework-download', JSON.stringify({ url: data.download_url, email: 'jaymrin01@gmail.com', product: product.name, archived: data.archived }));
+        window.location.assign('thank-you.html');
+      } catch (error) { status.textContent = error.message || 'Unable to prepare your download.'; }
+      finally { button.disabled = false; }
+    });
+  }
 }
 
 function revealElements(elements){
@@ -276,9 +406,4 @@ function observeProductMotion(elements){
   if(!('IntersectionObserver' in window)){cards.forEach(card=>card.classList.add('is-animated'));return;}
   if(!window.productMotionObserver)window.productMotionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('is-animated',entry.isIntersecting)),{rootMargin:'80px 0px 80px 0px'});
   cards.forEach(card=>window.productMotionObserver.observe(card));
-}
-
-if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-  document.querySelectorAll('.intro,.featured,.closing-cta,.shop-note,.shop-toolbar').forEach(section=>revealElements([section]));
-  document.querySelectorAll('.principles article,.feature-card').forEach((item,index)=>{item.style.setProperty('--reveal-delay',`${index*90}ms`);revealElements([item])});
 }

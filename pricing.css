@@ -1,0 +1,215 @@
+.pricing {
+  padding: 0 var(--gutter) 6vw;
+}
+.pricing .page-title {
+  padding-inline: 0;
+}
+.plans {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 24px);
+}
+.plan {
+  --accent: #bbb;
+  padding: clamp(18px, 1.75vw, 30px);
+  background: #191919;
+  border: 1px solid #414141;
+  border-radius: 14px;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 8;
+  gap: 0;
+}
+.recommended {
+  --accent: var(--orange);
+  background: #241d19;
+  border-color: var(--orange);
+}
+.plan h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0 26px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.plan h2 span {
+  background: #483023;
+  border-radius: 30px;
+  padding: 8px 12px;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #ffc098;
+  letter-spacing: 0.03em;
+}
+.plan h3 {
+  margin: 0;
+  font: 600 clamp(21px, 1.65vw, 27px)/1.22 var(--display);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.plan p {
+  color: #cecece;
+  margin: 10px 0 22px;
+  line-height: 1.5;
+  font-size: 15px;
+}
+.plan button,
+.subscribe {
+  border: none;
+  border-radius: 40px;
+  height: 44px;
+  background: white;
+  color: #151515;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.subscribe {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.plan .plan-code {
+  margin: 12px 0 26px;
+  text-align: center;
+  color: #bdbdbd;
+  font-size: 12px;
+}
+.plan > button {
+  margin-top: 12px;
+  background: transparent;
+  color: white;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px 0 0;
+  text-align: left;
+}
+.plan > button:hover {
+  color: var(--orange);
+}
+.recommended > .subscribe {
+  background: var(--orange);
+  color: var(--ink);
+}
+.subscribe:hover,
+.plan dialog button:hover {
+  filter: brightness(0.9);
+}
+.pricing :focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+.plan .price {
+  margin: 0 0 16px;
+}
+.price .next-charge {
+  display: block;
+  margin-top: 4px;
+  color: #cecece;
+  font-size: 13px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.price strong {
+  font-size: 32px;
+  color: white;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  margin-right: 4px;
+}
+.price sup {
+  font-size: 17px;
+  margin-right: 3px;
+  vertical-align: 0.65em;
+}
+.plan ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+  display: grid;
+  gap: 19px;
+}
+.plan ul li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.plan svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  stroke: var(--accent);
+  stroke-width: 1.85;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.note {
+  margin: 28px auto 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #bdbdbd;
+}
+.note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.plan dialog {
+  width: min(440px, 92%);
+  padding: 30px;
+  border-radius: 14px;
+  border: 1px solid #555;
+  color: white;
+  background: #222;
+}
+.plan dialog::backdrop {
+  background: #000b;
+}
+.plan dialog button {
+  float: right;
+  width: 32px;
+  height: 32px;
+  font-size: 21px;
+  background: #414141;
+  color: white;
+}
+.plan dialog p {
+  margin: 4px 36px 22px 0;
+  font-size: 14px;
+}
+.plan ol {
+  padding-left: 22px;
+  margin-bottom: 0;
+  line-height: 1.5;
+}
+.plan ol li {
+  padding-left: 6px;
+  margin-top: 14px;
+}
+.plan ol li::marker {
+  color: var(--accent);
+}
+@media (max-width: 1120px) {
+  .plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plan {
+    padding: 24px;
+  }
+}
+@media (max-width: 650px) {
+  .plans {
+    grid-template-columns: 1fr;
+  }
+}
+
+.plan:target {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+  scroll-margin-top: 40px;
+}

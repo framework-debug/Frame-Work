@@ -1,65 +1,216 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111111">
-  <meta name="description" content="FrameWork INC — considered UI components, code systems, and digital tools for the people who build the web.">
-  <title>FrameWork INC — Digital tools for the people who build</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111111'/%3E%3Cpath d='M19 18h26v7H27v7h15v7H27v8h-8z' fill='white'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="pages.css">
-<link rel="stylesheet" href="admin-entry.css">
-</head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="index.html" aria-label="FrameWork INC home">
-      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
-      <span class="brand-name">FrameWork<span class="brand-inc"> INC</span></span>
-    </a>
-    <nav class="main-nav" aria-label="Main navigation"><a class="active" href="index.html">Home</a><a href="shop.html">Shop</a><a href="about.html">About</a></nav>
-    <a class="header-shop" href="shop.html">Explore the shop <span aria-hidden="true">↗</span><span class="cart-count" data-cart-count>0</span></a>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> INDEPENDENT DIGITAL GOODS</p>
-        <h1>Make good<br>things <em>faster.</em></h1>
-        <p class="hero-description">Thoughtful UI components, production-ready code, and small tools for people who care about what they ship.</p>
-        <div class="hero-actions"><a class="button button-light" href="shop.html">Browse all products <span>↗</span></a><a class="text-link" href="#manifesto">Our point of view <span>↓</span></a></div>
-        <div class="hero-meta"><span>DESIGNED TO SHIP</span><span class="meta-dot">·</span><span>BUILT FOR REAL WORK</span></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c0c0d" />
+    <meta
+      name="description"
+      content="Launch a landing page, an online store or a startup with UI kits, code libraries, design resources and monthly help from FrameWork Assist."
+    />
+    <title>FrameWork INC — Tools and support for digital creators</title>
+    <link rel="icon" href="framework-logo.svg" />
+    <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="product-motion.css" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="home.css" />
+  </head>
+  <body class="index-page" id="top">
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="nav-bar">
+      <a class="brand" href="index.html" aria-label="FrameWork INC home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>FrameWork <small>INC</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a aria-current="page" href="index.html">Home</a><a href="shop.html">Shop</a
+        ><a href="about.html">About</a><a href="pricing.html">Pricing</a>
+      </nav>
+      <button class="bag-toggle" type="button" aria-haspopup="dialog">
+        <i class="bag"></i>Bag (<span data-cart-count>0</span>)
+      </button>
+    </header>
+    <a href="#examples" class="skip jump-examples">Skip to example projects</a>
+    <main id="main">
+      <div class="opening">
+        <div class="stage">
+          <section class="mast" aria-labelledby="wordmark">
+            <p class="pitch">
+              Building a landing page, an online store or your next startup? Get the tools and hands-on help to
+              launch it.
+            </p>
+            <h1 id="wordmark">FrameWork<span>.</span></h1>
+            <canvas id="lens" aria-hidden="true"></canvas>
+            <div class="mast-foot">
+              <h2>Made for<br />digital creators.</h2>
+              <div class="choices">
+                <a href="shop.html">Shop products <i class="arrow"></i><small>From $10.99 one-time</small></a>
+                <a href="pricing.html">Explore Assist <i class="arrow"></i><small>From $39.99/month</small></a>
+              </div>
+            </div>
+          </section>
+          <section class="examples" id="examples" aria-label="Example projects">
+            <div class="marquee" aria-hidden="true">
+              <div>What will you build? <b>•</b> What will you build? <b>•</b></div>
+            </div>
+            <div class="project-stage">
+              <div class="switches" role="group" aria-label="Choose a sample project">
+                <button type="button" aria-pressed="true"><small>01</small>Online store</button>
+                <button type="button" aria-pressed="false"><small>02</small>Landing page</button>
+                <button type="button" aria-pressed="false"><small>03</small>Startup</button>
+              </div>
+              <div class="monitor">
+                <img src="assets/showcase/store.webp" alt="Example online store for headphones" />
+                <img src="assets/showcase/landing.webp" alt="Example architecture studio landing page" hidden />
+                <img src="assets/showcase/startup.webp" alt="Example analytics startup dashboard" hidden />
+              </div>
+              <div class="project-notes" aria-live="polite">
+                <div>
+                  <p>
+                    Take a customer from the product page through checkout. Ask Assist to review the cart and
+                    payment flow.
+                  </p>
+                  <a href="shop.html?product=FW-BZBQZN">Commerce Interface Suite <i class="arrow"></i></a>
+                </div>
+                <div hidden>
+                  <p>
+                    Put your offer on one page. Get feedback on the layout and check how your signup form works
+                    on mobile.
+                  </p>
+                  <a href="shop.html?product=FW-2PGE88">Studio Landing Kit <i class="arrow"></i></a>
+                </div>
+                <div hidden>
+                  <p>
+                    Give your first users a dashboard. Get help connecting components and reviewing the
+                    onboarding flow.
+                  </p>
+                  <a href="shop.html?product=FW-WM92XM">Dashboard System <i class="arrow"></i></a>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
-      <div class="hero-art" aria-label="Abstract FrameWork brand artwork">
-        <div class="art-grid"></div>
-        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-        <div class="art-core"><span class="core-corner top-left"></span><span class="core-corner top-right"></span><span class="core-corner bottom-left"></span><span class="core-corner bottom-right"></span><span class="core-f">F</span></div>
-        <div class="art-label label-top">FW—001<br>DESIGN SYSTEM</div><div class="art-label label-bottom">A SMALL ADVANTAGE<br>FOR YOUR NEXT BUILD</div>
-        <span class="art-cross cross-a">+</span><span class="art-cross cross-b">+</span><span class="art-index">01 / 04</span>
+      <section class="approach">
+        <h2>How it works</h2>
+        <div>
+          <p>
+            Start with the part you need. A signup form for your launch. A storefront for your first collection.
+            A dashboard for your first users.
+          </p>
+          <p>
+            Buy a download once and adapt it to your project. When you need a second set of eyes, Assist gives
+            you monthly help with setup, code and design reviews.
+          </p>
+          <a class="rule-link" href="about.html">About FrameWork <i class="arrow"></i></a>
+        </div>
+      </section>
+      <section class="reel" aria-label="Project previews">
+        <div class="reel-stage">
+          <h2>Build <span>it.</span></h2>
+          <div class="reel-frame" aria-hidden="true">
+            <img src="assets/showcase/landing.webp" alt="" loading="lazy" />
+            <img src="assets/showcase/store.webp" alt="" loading="lazy" />
+            <img src="assets/showcase/startup.webp" alt="" loading="lazy" />
+          </div>
+        </div>
+      </section>
+      <section class="shelf" aria-labelledby="selection">
+        <div class="shelf-window">
+          <div class="shelf-track">
+            <div class="shelf-heading">
+              <h2 id="selection">Inside<br />the shop.</h2>
+              <a class="rule-link" href="shop.html">All 40 products <i class="arrow"></i></a>
+            </div>
+            <div id="home-products"></div>
+          </div>
+        </div>
+      </section>
+      <section class="assist">
+        <div>
+          <h2>FrameWork<br />Assist.</h2>
+          <p>
+            Bring a specific question or a whole flow. Choose a monthly plan based on how many projects and
+            requests you have.
+          </p>
+          <a class="rule-link" href="pricing.html">Compare all four plans <i class="arrow"></i></a>
+        </div>
+        <div class="plan-stack">
+          <a href="pricing.html#starter"
+            ><h3>Starter</h3>
+            <span>$39.99 / month</span>
+            <p>Choose a UI kit, set up components and check your layout.</p></a
+          >
+          <a href="pricing.html#plus"
+            ><h3>Plus</h3>
+            <span>$49.99 / month</span>
+            <p>Connect your code and review the mobile experience.</p></a
+          >
+          <a href="pricing.html#pro"
+            ><h3>Pro</h3>
+            <span>$59.99 / month</span>
+            <p>Test a multi-step flow and check for accessibility issues.</p></a
+          >
+          <a href="pricing.html#studio"
+            ><h3>Studio Premium</h3>
+            <span>$99.99 / month</span>
+            <p>Review shared components and prepare your client handoff.</p></a
+          >
+        </div>
+      </section>
+      <section class="answers">
+        <h2>Questions</h2>
+        <div>
+          <details>
+            <summary>Do I need a plan to buy a product?</summary>
+            <p>
+              No. Shop items are one-time purchases. Assist plans cover ongoing workflow support and do not
+              include shop downloads.
+            </p>
+          </details>
+          <details>
+            <summary>What counts as one Assist request?</summary>
+            <p>
+              One setup question, code issue or review. For example, you could ask for feedback on a mobile
+              signup form. <a href="pricing.html">See sample workflows</a>.
+            </p>
+          </details>
+          <details>
+            <summary>How do I get my files?</summary>
+            <p>
+              Use the same email address in the shop and at checkout. After payment, check the order
+              confirmation and your email for your download.
+              <a href="delivery.html">Read the delivery guide</a>.
+            </p>
+          </details>
+          <details>
+            <summary>Can I use a product for client work?</summary>
+            <p>
+              Check the product description and our <a href="eula.html">license terms</a> before starting a
+              client project.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer class="outro">
+      <div class="foot-links">
+        <nav aria-label="Explore">
+          <a href="index.html">Home</a><a href="shop.html">Shop</a><a href="about.html">About</a
+          ><a href="pricing.html">Pricing</a>
+        </nav>
+        <nav aria-label="Information">
+          <a href="terms.html">Terms &amp; conditions</a><a href="delivery.html">Delivery</a
+          ><a href="privacy-policy.html">Privacy</a><a href="return-refund-policy.html">Refunds</a
+          ><a href="eula.html">License</a>
+        </nav>
+        <a href="#top">Back to top <i class="up"></i></a>
       </div>
-      <div class="hero-bottom"><span>TOOLS FOR THE DIGITAL CRAFT</span><span>SCROLL TO EXPLORE&nbsp; ↓</span></div>
-    </section>
-
-    <section class="ticker" aria-label="What we make"><div class="ticker-track"><span>UI COMPONENTS</span><b>✳</b><span>CODE LIBRARIES</span><b>✳</b><span>CREATIVE TOOLS</span><b>✳</b><span>MADE TO BUILD WITH</span><b>✳</b><span>UI COMPONENTS</span><b>✳</b><span>CODE LIBRARIES</span><b>✳</b></div></section>
-
-    <section class="intro section-wrap" id="manifesto">
-      <div class="section-kicker"><span>01</span><span>WHY FRAMEWORK</span></div>
-      <div class="intro-content"><h2>Less setup.<br><span>More making.</span></h2><div class="intro-aside"><p>Good tools get out of your way. We make focused, flexible building blocks that help turn the blank canvas into a finished thing.</p><a class="circle-link" href="shop.html" aria-label="Explore the collection">↗</a></div></div>
-      <div class="principles"><article><span class="principle-no">01 / USEFUL</span><h3>Made for the work</h3><p>Practical components and libraries with the details already considered.</p></article><article><span class="principle-no">02 / OPEN</span><h3>Yours to shape</h3><p>Clear foundations that fit your workflow and leave room for your ideas.</p></article><article><span class="principle-no">03 / DIRECT</span><h3>Buy once. Build on.</h3><p>Digital products, transparent pricing, and files ready when you are.</p></article></div>
-    </section>
-
-    <section class="featured section-wrap">
-      <div class="section-head"><div><div class="section-kicker"><span>02</span><span>THE FIRST DROP</span></div><h2>Good things<br>start here.</h2></div><a class="text-link dark-link" href="shop.html">View all 40 products <span>↗</span></a></div>
-      <div class="featured-grid">
-        <a class="feature-card feature-large" href="shop.html"><div class="feature-visual visual-system"><span class="visual-tag">FW / 001</span><div class="window-card"><div class="window-top"><i></i><i></i><i></i><span>your next project</span></div><div class="window-content"><div class="window-sidebar"></div><div class="window-main"><span></span><span></span><span></span><div class="window-block"></div></div></div></div><span class="visual-note">FOUNDATIONS FOR<br>BETTER INTERFACES</span></div><div class="feature-info"><span>01 — UI SYSTEM</span><span>From $10.99 ↗</span></div></a>
-        <a class="feature-card" href="shop.html"><div class="feature-visual visual-code"><span class="code-line">&lt;Frame /&gt;</span><span class="code-line dim">const make = () =&gt;</span><span class="code-line indent">buildSomething();</span><span class="code-cursor"></span><span class="visual-index">FW—02</span></div><div class="feature-info"><span>02 — CODE LIBRARY</span><span>From $21.99 ↗</span></div></a>
-      </div>
-    </section>
-
-    <section class="closing-cta"><div class="cta-mark">F<span>✳</span></div><p>YOUR NEXT BUILD STARTS SOMEWHERE.</p><h2>Start with<br><em>something good.</em></h2><a class="button button-light" href="shop.html">Find your next tool <span>↗</span></a></section>
-  </main>
-  <footer class="site-footer"><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">FrameWork<span class="brand-inc"> INC</span></span></a><span class="footer-note">Independent digital goods for people who build.</span><div class="footer-links"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="about.html">About</a><a href="terms.html">Terms &amp; Conditions</a><a href="delivery.html">Delivery &amp; Fulfillment</a><a href="privacy-policy.html">Privacy</a><a href="return-refund-policy.html">Refunds</a><a href="eula.html">EULA</a><span>© 2026 FRAMEWORK INC</span></div></footer>
-  <script src="app.js"></script>
-<a class="framework-admin-entry" href="admin.html" aria-label="Open admin portal">☰</a>
-</body>
+      <a class="signature" href="index.html">FrameWork<span>.</span></a>
+      <div class="credits"><small>© 2026 FrameWork INC</small><a href="admin.html">Admin</a></div>
+    </footer>
+    <script src="app.js"></script>
+    <script src="home.js"></script>
+  </body>
 </html>

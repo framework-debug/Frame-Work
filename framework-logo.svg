@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">FrameWork INC</title>
+  <desc id="desc">Square black logo with the FrameWork three-bar mark and wordmark.</desc>
+  <rect width="1024" height="1024" fill="#111111"/>
+  <g fill="#f3f3f1">
+    <rect x="382" y="210" width="84" height="300" rx="15"/>
+    <rect x="493" y="284" width="84" height="226" rx="15"/>
+    <rect x="604" y="368" width="84" height="142" rx="15"/>
+  </g>
+  <text x="512" y="650" text-anchor="middle" fill="#f3f3f1" font-family="Arial, Helvetica, sans-serif" font-size="100" font-weight="600" letter-spacing="-5">FrameWork</text>
+  <text x="512" y="720" text-anchor="middle" fill="#a7a7a2" font-family="Menlo, Monaco, monospace" font-size="38" letter-spacing="8">INC</text>
+</svg>
