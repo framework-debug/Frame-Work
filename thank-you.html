@@ -4,68 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0c0c0d" />
-    <meta name="description" content="Thank you | FrameWork INC" />
-    <title>Thank you | FrameWork INC</title>
+    <meta name="robots" content="noindex" />
+    <title>Thank You | FrameWork INC</title>
     <link rel="icon" href="framework-logo.svg" />
-    <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="thank-you.css" />
+    <script defer src="thank-you.js"></script>
   </head>
-  <body class="thank-you-page" id="top">
-    <a href="#main" class="skip">Skip to content</a>
-    <header class="nav-bar">
-      <a class="brand" href="index.html" aria-label="FrameWork INC home">
-        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span>FrameWork <small>INC</small></span>
-      </a>
-      <nav aria-label="Main navigation">
-        <a href="index.html">Home</a><a href="shop.html">Shop</a><a href="about.html">About</a
-        ><a href="pricing.html">Pricing</a>
-      </nav>
-      <button class="bag-toggle" type="button" aria-haspopup="dialog">
-        <i class="bag"></i>Bag (<span data-cart-count>0</span>)
-      </button>
-    </header>
-    <main id="main" class="confirmation">
-      <section>
-        <p class="eyebrow">THANK YOU</p>
-        <h1>Thank you<br />for your <em>order.</em></h1>
-        <p class="intro">Your product is ready. Your download should start automatically.</p>
-        <div class="download-card" id="download-card" hidden>
-          <span class="label">YOUR PRODUCT</span><strong id="product-name"></strong>
-          <p>Your product is available to download. If it doesn’t start, click the link below.</p>
-          <a id="download-link" class="button" rel="noopener noreferrer" target="_blank"
-            >Download your product ↗</a
-          >
-        </div>
-        <div class="mail-card" id="mail-card" hidden>
-          <span class="label">EMAIL DELIVERY</span>
-          <p>
-            <strong>A copy of your download link was sent to <span id="email-address"></span>.</strong>
-          </p>
-          <p>Check your inbox, including spam or promotions, if you don’t see it.</p>
-        </div>
-        <p class="notice" id="notice" role="status"></p>
-        <a href="shop.html" class="back">← Back to the shop</a>
-      </section>
+  <body>
+    <main>
+      <h1>Thank You</h1>
+      <p>[Welcome To The Family]</p>
+      <p id="countdown" role="timer"></p>
     </main>
-    <footer class="outro">
-      <div class="foot-links">
-        <nav aria-label="Explore">
-          <a href="index.html">Home</a><a href="shop.html">Shop</a><a href="about.html">About</a
-          ><a href="pricing.html">Pricing</a>
-        </nav>
-        <nav aria-label="Information">
-          <a href="terms.html">Terms &amp; conditions</a><a href="delivery.html">Delivery</a
-          ><a href="privacy-policy.html">Privacy</a><a href="return-refund-policy.html">Refunds</a
-          ><a href="eula.html">License</a>
-        </nav>
-        <a href="#top">Back to top <i class="up"></i></a>
-      </div>
-      <a class="signature" href="index.html">FrameWork<span>.</span></a>
-      <div class="credits"><small>© 2026 FrameWork INC</small><a href="admin.html">Admin</a></div>
-    </footer>
-    <script src="app.js"></script>
-    <script src="thank-you.js"></script>
   </body>
 </html>
