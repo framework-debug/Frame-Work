@@ -242,3 +242,6 @@
     margin-left: 1px;
   }
 }
+
+.buy-now-button[hidden] { display: none; }
+#checkout-panel summary { cursor: pointer; font-size: 13px; color: #555; }

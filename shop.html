@@ -15,9 +15,7 @@
     <link rel="stylesheet" href="product-motion.css" />
     <link rel="stylesheet" href="shop-files.css" />
     <link rel="stylesheet" href="base.css" />
-    <link rel="stylesheet" href="catalog.css" />
-    <link rel="stylesheet" href="checkout.css" />
-    <script defer src="checkout.js"></script>
+    <link rel="stylesheet" href="catalog.css?v=direct" />
   </head>
   <body class="shop-page" id="top">
     <a href="#main" class="skip">Skip to content</a>
@@ -80,25 +78,12 @@
         </div>
         <div class="dialog-buy-row">
           <span class="dialog-price" id="dialog-product-price"></span
-          ><button class="buy-now-button" id="buy-now" type="button">
-            Continue to checkout <span>↗</span>
-          </button>
+          ><a class="buy-now-button" id="buy-now" target="_blank" rel="noopener noreferrer">Buy on Whop ↗</a>
+          <button class="buy-now-button" id="sold-out" type="button" disabled hidden>Out of stock</button>
         </div>
-        <div class="checkout-panel" id="checkout-panel" hidden>
-          <form id="checkout-email-form">
-            <label for="checkout-email">Email address</label>
-            <p>Use the same email at checkout so we can locate your order.</p>
-            <div class="checkout-input-row">
-              <input
-                id="checkout-email"
-                type="email"
-                autocomplete="email"
-                required
-                placeholder="you@example.com"
-              /><button type="submit">Continue ↗</button>
-            </div>
-          </form>
-          <form id="admin-checkout" hidden>
+        <details class="checkout-panel" id="checkout-panel">
+          <summary>Admin download</summary>
+          <form id="admin-checkout">
             <input id="admin-login-email" type="email" autocomplete="username" hidden />
             <label for="admin-checkout-password">Admin password</label>
             <p>Sign in to receive your complimentary download.</p>
@@ -111,15 +96,8 @@
               </button>
             </div>
           </form>
-          <div class="checkout-options" id="checkout-options" hidden>
-            <a class="whop-buy-now" id="whop-product-checkout" target="_blank" rel="noopener noreferrer"
-              >Pay with Whop ↗</a
-            ><a class="paypal-buy-link" id="paypal-product-checkout" target="_blank" rel="noopener noreferrer"
-              >Pay with PayPal ↗</a
-            >
-          </div>
           <p class="checkout-status" id="checkout-status" role="status"></p>
-        </div>
+        </details>
         <p class="dialog-note" id="dialog-note">
           Digital download · <a href="terms.html">Terms</a> · <a href="delivery.html">Delivery</a>
         </p>
@@ -141,6 +119,6 @@
       <a class="signature" href="index.html">FrameWork<span>.</span></a>
       <div class="credits"><small>© 2026 FrameWork INC</small><a href="admin.html">Admin</a></div>
     </footer>
-    <script src="app.js"></script>
+    <script src="app.js?v=direct"></script>
   </body>
 </html>

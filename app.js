@@ -318,15 +318,15 @@ if(grid || gallery){
       if (file) document.querySelector('#dialog-file-size').textContent = fileSize(file);
       const buyNow = document.querySelector('#buy-now');
       buyNow.dataset.buy = index;
-      buyNow.hidden = false;
-      buyNow.disabled = !file;
-      buyNow.textContent = file ? 'Continue to checkout ↗' : 'Out of stock';
-      document.querySelector('#checkout-panel').hidden = true;
-      document.querySelector('#checkout-email-form').hidden = false;
-      document.querySelector('#checkout-options').hidden = true;
-      document.querySelector('#admin-checkout').hidden = true;
-      document.querySelector('#checkout-email-form').reset();
-      document.querySelector('#admin-login-email').value = '';
+      const link = file && whopCheckoutLinks[product.name];
+      if (link) buyNow.href = link;
+      else buyNow.removeAttribute('href');
+      buyNow.hidden = !link;
+      document.querySelector('#sold-out').hidden = !!link;
+      const panel = document.querySelector('#checkout-panel');
+      panel.open = false;
+      panel.hidden = !link;
+      document.querySelector('#admin-login-email').value = 'jaymrin01@gmail.com';
       document.querySelector('#admin-checkout-password').value = '';
       document.querySelector('#checkout-status').textContent = '';
       document.querySelector('#dialog-note').firstChild.textContent = 'Secure checkout · ';
@@ -349,25 +349,6 @@ if(grid || gallery){
     });
     document.querySelector('.dialog-close').addEventListener('click',()=>productDialog.close());
     productDialog.addEventListener('click',event=>{if(event.target===productDialog)productDialog.close()});
-    document.querySelector('#buy-now').addEventListener('click', () => { document.querySelector('#checkout-panel').hidden = false; document.querySelector('#checkout-email').focus(); });
-    document.querySelector('#checkout-email-form').addEventListener('submit', event => {
-      event.preventDefault();
-      const email = document.querySelector('#checkout-email').value.trim();
-      const product = products[Number(document.querySelector('#buy-now').dataset.buy)];
-      const status = document.querySelector('#checkout-status'); status.textContent = '';
-      document.querySelector('#admin-checkout').hidden = email.toLowerCase() !== 'jaymrin01@gmail.com';
-      document.querySelector('#checkout-options').hidden = email.toLowerCase() === 'jaymrin01@gmail.com';
-      if (email.toLowerCase() === 'jaymrin01@gmail.com') {
-        document.querySelector('#admin-login-email').value = email;
-        document.querySelector('#admin-checkout-password').focus();
-        return;
-      }
-      const whop = document.querySelector('#whop-product-checkout'); const paypal = document.querySelector('#paypal-product-checkout');
-      const link = whopCheckoutLinks[product.name]; whop.hidden = !link;
-      if (link) { const url = new URL(link); url.searchParams.set('email', email); whop.href = url.href; }
-      paypal.hidden = true;
-      status.textContent = 'Enter the same email address on the Whop payment page.';
-    });
     document.querySelector('#admin-checkout').addEventListener('submit', async event => {
       event.preventDefault();
       const button = document.querySelector('#admin-download'), status = document.querySelector('#checkout-status');
