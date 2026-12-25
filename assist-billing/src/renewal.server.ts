@@ -17,8 +17,9 @@ function isAssist(m: Whop.Membership) {
 }
 
 export function nextFirst(signup: string) {
-  const date = new Date(signup)
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1)).toISOString()
+  // Select the next calendar month in India. 08:00 IST is 02:30 UTC year-round.
+  const date = new Date(Date.parse(signup) + 330 * 60_000)
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1, 2, 30)).toISOString()
 }
 
 async function handle(event: Activation, client: WhopClient) {
@@ -51,14 +52,15 @@ async function handle(event: Activation, client: WhopClient) {
   const end = Date.parse(m.current_period_end ?? '')
   const start = Date.parse(m.current_period_start ?? '')
   if (!Number.isFinite(start) || !Number.isFinite(end)) throw Error('Incomplete billing period')
-  if (start >= Date.parse(target) || end === Date.parse(target)) return 'already processed'
+  // Ignore replays after a renewal under the previous midnight UTC schedule.
+  if (start >= Date.parse(target) - 150 * 60_000 || end === Date.parse(target)) return 'already processed'
   if (Date.parse(target) <= Date.now() || end <= Date.now()) {
     // Whop cannot backdate a renewal. Flag this for review instead of issuing a charge.
     throw Error('Renewal deadline passed')
   }
   const updated = await client.memberships.update(
     { id, current_period_end: target },
-    { idempotencyKey: `assist-first-${id}-${target.slice(0, 10)}` },
+    { idempotencyKey: `assist-first-0800ist-${id}-${target.slice(0, 10)}` },
   )
   if (updated.id !== id || Date.parse(updated.current_period_end ?? '') !== Date.parse(target)) {
     throw Error('Renewal date was not confirmed')

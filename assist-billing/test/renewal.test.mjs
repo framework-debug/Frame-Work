@@ -17,7 +17,7 @@ function signup([variant_id, product_id, amount] = plans[0]) {
     id: 'mem_Simulated', account: { id: account }, variant_id, product_id,
     status: 'active', billing_period_days: 30, collection_method: 'charge_automatically',
     renewal_price: { amount, currency: 'usd' }, cancel_at_period_end: false,
-    created_at: '2031-12-31T23:58:59Z', current_period_start: '2031-12-31T23:58:59Z',
+    created_at: '2031-12-31T18:29:59Z', current_period_start: '2031-12-31T18:29:59Z',
     current_period_end: '2032-01-30T23:58:59Z',
   }
 }
@@ -33,10 +33,11 @@ function signed(m, changes = {}, age = 0) {
 }
 test('short months, leap day, the first itself, offsets and year rollover', () => {
   for (const [date, expected] of [
-    ['2028-02-29T23:59:59Z','2028-03-01'], ['2027-02-28T10:00:00Z','2027-03-01'],
-    ['2027-01-01T00:00:00Z','2027-02-01'], ['2027-04-01T01:00:00+05:30','2027-04-01'],
+    ['2028-02-29T23:59:59+05:30','2028-03-01'], ['2027-02-28T10:00:00Z','2027-03-01'],
+    ['2027-01-01T00:00:00Z','2027-02-01'], ['2027-04-01T01:00:00+05:30','2027-05-01'],
+    ['2026-12-31T18:30:00Z','2027-02-01'], ['2026-12-31T18:29:59Z','2027-01-01'],
     ['2026-12-25T08:30:00Z','2027-01-01'],
-  ]) assert.equal(nextFirst(date), expected + 'T00:00:00.000Z')
+  ]) assert.equal(nextFirst(date), expected + 'T02:30:00.000Z')
 })
 
 for (const plan of plans) {
@@ -52,9 +53,9 @@ for (const plan of plans) {
         assert.equal(req.url, 'https://example.invalid/api/v1/memberships/mem_Simulated')
         calls.push(req.method)
         if (req.method === 'PATCH') {
-          assert.equal(req.headers.get('idempotency-key'), 'assist-first-mem_Simulated-2032-01-01')
+          assert.equal(req.headers.get('idempotency-key'), 'assist-first-0800ist-mem_Simulated-2032-01-01')
           const body = await req.json()
-          assert.deepEqual(body, { current_period_end: '2032-01-01T00:00:00.000Z' })
+          assert.deepEqual(body, { current_period_end: '2032-01-01T02:30:00.000Z' })
           Object.assign(data, body)
         }
         return Response.json(data)

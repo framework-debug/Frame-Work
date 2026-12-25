@@ -33,7 +33,7 @@
       <section class="page-title">
         <h1>Assist<span>.</span></h1>
         <p>
-          Whop charges the full price in USD at signup and on the 1st of every month at 00:00 UTC
+          Whop charges the full price in USD at signup and on the 1st of every month at 8:00 AM IST
           until you cancel. If you join near the end of the month, your first two charges may be days apart.
         </p>
       </section>
@@ -54,12 +54,12 @@
           <p>For solo builders starting a site.</p>
           <p class="price">
             <strong><sup>$</sup>39.99</strong> / month
-            <small class="next-charge">Full price today and every 1st (UTC)</small>
+            <small class="next-charge">Full price today and every 1st at 8:00 AM IST</small>
           </p>
           <a
             class="subscribe" target="_blank" rel="noopener noreferrer"
             href="https://whop.com/checkout/plan_lyBSplH5Wf8hu"
-            aria-label="Subscribe to Assist Starter on Whop for $39.99 at signup and on the 1st of each month (UTC)"
+            aria-label="Subscribe to Assist Starter on Whop for $39.99 at signup and on the 1st of each month at 8:00 AM IST"
           >
             Subscribe on Whop <i class="arrow" aria-hidden="true"></i>
           </a>
@@ -106,12 +106,12 @@
           <p>For freelancers building client sites.</p>
           <p class="price">
             <strong><sup>$</sup>49.99</strong> / month
-            <small class="next-charge">Full price today and every 1st (UTC)</small>
+            <small class="next-charge">Full price today and every 1st at 8:00 AM IST</small>
           </p>
           <a
             class="subscribe" target="_blank" rel="noopener noreferrer"
             href="https://whop.com/checkout/plan_KEYT13YSpSsVI"
-            aria-label="Subscribe to Assist Plus on Whop for $49.99 at signup and on the 1st of each month (UTC)"
+            aria-label="Subscribe to Assist Plus on Whop for $49.99 at signup and on the 1st of each month at 8:00 AM IST"
           >
             Subscribe on Whop <i class="arrow" aria-hidden="true"></i>
           </a>
@@ -158,12 +158,12 @@
           <p>For teams shipping product updates.</p>
           <p class="price">
             <strong><sup>$</sup>59.99</strong> / month
-            <small class="next-charge">Full price today and every 1st (UTC)</small>
+            <small class="next-charge">Full price today and every 1st at 8:00 AM IST</small>
           </p>
           <a
             class="subscribe" target="_blank" rel="noopener noreferrer"
             href="https://whop.com/checkout/plan_0eOMhO9BuxnTG"
-            aria-label="Subscribe to Assist Pro on Whop for $59.99 at signup and on the 1st of each month (UTC)"
+            aria-label="Subscribe to Assist Pro on Whop for $59.99 at signup and on the 1st of each month at 8:00 AM IST"
           >
             Subscribe on Whop <i class="arrow" aria-hidden="true"></i>
           </a>
@@ -205,12 +205,12 @@
           <p>For studios running several builds.</p>
           <p class="price">
             <strong><sup>$</sup>99.99</strong> / month
-            <small class="next-charge">Full price today and every 1st (UTC)</small>
+            <small class="next-charge">Full price today and every 1st at 8:00 AM IST</small>
           </p>
           <a
             class="subscribe" target="_blank" rel="noopener noreferrer"
             href="https://whop.com/checkout/plan_vvZYvXtQxUlWY"
-            aria-label="Subscribe to Assist Studio Premium on Whop for $99.99 at signup and on the 1st of each month (UTC)"
+            aria-label="Subscribe to Assist Studio Premium on Whop for $99.99 at signup and on the 1st of each month at 8:00 AM IST"
           >
             Subscribe on Whop <i class="arrow" aria-hidden="true"></i>
           </a>
@@ -276,17 +276,18 @@
     <script src="app.js"></script>
     <script>
       const renewalDate = new Intl.DateTimeFormat('en-US', {
-        month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+        month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kolkata',
       });
       let renewalTimer;
       function showNextCharge() {
-        const now = new Date();
-        const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
+        const now = new Date(Date.now() + 330 * 60_000); // Calendar date in India
+        const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
+        const next = monthStart + 150 * 60_000; // 02:30 UTC
         document.querySelectorAll('.next-charge').forEach((line) => {
-          line.textContent = `Renews ${renewalDate.format(next)} (UTC)`;
+          line.textContent = `Renews ${renewalDate.format(next)} at 8:00 AM IST`;
         });
         clearTimeout(renewalTimer);
-        renewalTimer = setTimeout(showNextCharge, Math.min(next - now.getTime(), 86400000));
+        renewalTimer = setTimeout(showNextCharge, Math.min(monthStart - now.getTime(), 86400000));
       }
       showNextCharge();
       window.addEventListener('pageshow', showNextCharge);
